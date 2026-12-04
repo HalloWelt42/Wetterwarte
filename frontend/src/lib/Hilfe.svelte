@@ -82,7 +82,10 @@
       if (e.shiftKey) hilfe.prevMatch();
       else hilfe.nextMatch();
     }
-    if (e.key === "Escape") hilfe.setQuery("");
+    if (e.key === "Escape") {
+      e.preventDefault(); // leert nur die Suche, ein offener Dialog bleibt
+      hilfe.setQuery("");
+    }
   }
 
   function dragStart(e: PointerEvent): void {

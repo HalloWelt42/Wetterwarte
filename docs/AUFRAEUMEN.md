@@ -1,35 +1,19 @@
-# Aufraeum-Log (spaeter, gesammelt)
+# Aufräum-Log (gesammelt)
 
-Damit wir Dinge nicht mehrfach anfassen: hier wird notiert, was beim naechsten
-bewussten Aufraeum-Durchgang erledigt wird. Nichts davon ist ein Fehler - es ist
-nur noch nicht dran.
+Damit wir Dinge nicht mehrfach anfassen: hier wird notiert, was beim nächsten bewussten Aufräum-Durchgang erledigt
+wird. Nichts davon ist ein Fehler, es ist nur noch nicht dran.
 
-## Tote CSS-Klassen in `frontend/src/app.css`
+## Erledigt in HELF-333 (04.12.2026)
 
-Automatisch ermittelte Kandidaten (in keiner `.svelte`-Datei als Wort gefunden).
-ACHTUNG: die Liste enthaelt FALSCH-POSITIVE - Klassen, die DYNAMISCH gesetzt
-werden, tauchen im Quelltext nie woertlich auf. Vor dem Loeschen pruefen.
+- Tote CSS-Klassen aus dem Mockup in `frontend/src/app.css` entfernt (Galerie, Mockup-Leiste, Handy-Rahmen,
+  `.app.schmal`, Heatmap, Nutzer-Chip und Verwandte). Dynamisch gesetzte Klassen (`t-frost` bis `t-extrem`,
+  `warnstufe-1..4`, Tooltip-Klassen) bleiben.
+- Die Desktop-Dialoge teilen ein Gerüst (`lib/Modal.svelte`): Hintergrund-Klick und Escape schließen.
+- `routers/archiv.py`: `verlauf` verlangt den Ort (kein fester Vorgabeort mehr).
+- `schemas/envelope.py` hat nur noch `wrap()`.
 
-**Unbedingt behalten (werden dynamisch gesetzt):**
-`t-frost` `t-kuehl` `t-warm` `t-extrem` (Temperaturfarben via `{tempKlasse}`),
-`warnstufe-1..4` (via `warnstufe-{stufe}`), `hat-tipp` `tipp-blase` `sichtbar`
-(Tooltip-Aktion `lib/tipp.ts`), evtl. `faellt` `steigt` `winzig` `nowrap` `mini`
-`grad` `hz` `nr` `sk` `kw-fehler` (erst pruefen - teils fuer geplante Zustaende).
+## Offen
 
-**Vermutlich wirklich tot (Mockup-Reste, nach Sichtpruefung entfernbar):**
-`akz` `ansicht-umschalter` `avatar` `brett` `detail` `dunkelkarte` `galerie`
-`galerie-kopf` `galerie-seite` `galerie-titel` `galerie-unter` `zur-galerie`
-`h5` `handy` `handy-buehne` `heatmap` `kachel-platz` `karte-link` `mini-ort`
-`mit-detail` `mock-leiste` `nav-aus` `nutzer-chip` `schliessen` `schmal`
-`sonnenuntergang` `trenn` `w2`..`w12` `waehlbar` `warn-punkt`
-
-Erledigt bereits: `.tchart`, `.chart-flaeche`.
-
-## Kleinkram Backend
-
-- `schemas/envelope.py`: getypte Modelle werden nirgends als `response_model`
-  genutzt (alle bauen den Umschlag per `wrap()`) - einsetzen oder loeschen.
-- `routers/archiv.py`: `verlauf(ort="koeln")` - Default nicht mehr auf einen
-  festen Ort setzen (aus dem Start-Ort ableiten oder Pflichtparameter).
-- `orte.py` Docstring vs. Seed: der Seed legt Demo-Orte an - Docstring dazu
-  praezisieren.
+- `orte.py`: Docstring und Seed der Demo-Orte genauer beschreiben.
+- Die Werkzeuge in `tools/` nutzen den Chrome des Appkerns (`tools/browser.mjs`); er muss neben dem Projekt liegen
+  oder in `APPKERN` stehen.

@@ -127,8 +127,7 @@ body {
   user-select: none;
 }
 input,
-textarea,
-.waehlbar {
+textarea {
   user-select: text;
 }
 
@@ -141,21 +140,6 @@ textarea,
   grid-template-areas:
     "kopf kopf"
     "nav inhalt";
-}
-.app.mit-detail {
-  grid-template-columns: 264px 1fr 340px;
-  grid-template-areas:
-    "kopf kopf kopf"
-    "nav inhalt detail";
-}
-.app.nav-aus {
-  grid-template-columns: 1fr;
-  grid-template-areas:
-    "kopf"
-    "inhalt";
-}
-.app.nav-aus > .nav {
-  display: none;
 }
 
 /* ============================================================ Kopfleiste */
@@ -287,36 +271,24 @@ textarea,
 .kopf-suche-wrap {
   flex: 1 1 140px;
 }
+/* Marke und Eingabefeld dürfen nicht über ihre Nachbarn laufen: die Marke behält ihre Breite (und zeigt in
+   schmalen Fenstern nur das Symbol), das Suchfeld schrumpft mit seinem Rahmen. */
+.kopf > .marke {
+  flex: none;
+}
+.kopf-suche input {
+  min-width: 0;
+  width: 100%;
+}
 @media (max-width: 1280px) {
   .layout-tabs .tab-name {
     display: none;
   }
 }
-.nutzer-chip {
-  display: flex;
-  align-items: center;
-  gap: var(--a2);
-  color: var(--text-2);
-  padding: var(--a1) var(--a2);
-  border: 1px solid transparent;
-  background: transparent;
-  border-radius: var(--r2);
-  cursor: pointer;
-  font: inherit;
-}
-.nutzer-chip:hover {
-  background: var(--flaeche-2);
-}
-.avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--akzent);
-  color: var(--akzent-text);
-  display: grid;
-  place-items: center;
-  font-weight: 600;
-  font-size: 0.8rem;
+@media (max-width: 1024px) {
+  .marke-txt {
+    display: none;
+  }
 }
 
 /* ============================================================ Navigation */
@@ -453,25 +425,6 @@ textarea,
   font-size: 0.82rem;
   font-weight: 400;
   color: var(--text-3);
-}
-.ansicht-umschalter {
-  display: flex;
-  border: 1px solid var(--rand);
-  border-radius: var(--r2);
-  overflow: hidden;
-}
-.ansicht-umschalter button {
-  border: none;
-  background: var(--flaeche);
-  color: var(--text-2);
-  padding: 0 var(--a3);
-  height: 36px;
-  cursor: pointer;
-  font: inherit;
-}
-.ansicht-umschalter button.aktiv {
-  background: var(--akzent-weich);
-  color: var(--akzent-stark);
 }
 
 /* ============================================================ Buttons / Felder */
@@ -632,10 +585,7 @@ textarea,
   border-radius: 999px;
   border: 1px solid;
 }
-.pille.akz {
-  color: var(--akzent);
-  border-color: var(--akzent);
-}
+
 .pille.gut {
   color: var(--gut);
   border-color: var(--gut);
@@ -893,12 +843,11 @@ textarea,
 .w6 { grid-column: span 6; }
 .w7 { grid-column: span 7; }
 .w8 { grid-column: span 8; }
-.w12 { grid-column: span 12; }
+
 .h1 { grid-row: span 1; }
 .h2 { grid-row: span 2; }
 .h3 { grid-row: span 3; }
 .h4 { grid-row: span 4; }
-.h5 { grid-row: span 5; }
 
 /* Wetter-Kachel */
 .kachel-w {
@@ -1168,14 +1117,7 @@ textarea,
     var(--flaeche-3);
   min-height: 120px;
 }
-.karten-flaeche.dunkelkarte {
-  background:
-    radial-gradient(120% 120% at 70% 30%, color-mix(in srgb, var(--akzent) 22%, transparent), transparent 55%),
-    repeating-linear-gradient(0deg, transparent 0 27px, rgba(255,255,255,0.05) 27px 28px),
-    repeating-linear-gradient(90deg, transparent 0 27px, rgba(255,255,255,0.05) 27px 28px),
-    #0c1a26;
-  color: #dfe9f2;
-}
+
 /* Radar-/Niederschlags-Blobs als Deko */
 .radar-blob {
   position: absolute;
@@ -1460,7 +1402,6 @@ textarea,
   height: 100%;
   display: block;
 }
-
 
 /* Nowcast "Regen in x Minuten" */
 .nowcast-balken {
@@ -1920,20 +1861,6 @@ textarea,
   opacity: 1;
 }
 
-/* Heatmap (Jahresrueckblick) */
-.heatmap {
-  display: grid;
-  grid-template-columns: repeat(53, 1fr);
-  gap: 2px;
-  flex: 1;
-  align-content: center;
-}
-.heatmap .hz {
-  aspect-ratio: 1;
-  border-radius: 2px;
-  background: var(--flaeche-3);
-}
-
 /* Barometer-Tendenz */
 .baro-wert {
   display: flex;
@@ -1959,10 +1886,6 @@ textarea,
   align-items: center;
   justify-content: center;
   text-align: center;
-}
-.mini .mini-ort {
-  font-size: 0.8rem;
-  color: var(--text-2);
 }
 
 /* ============================================================ Kachel-Katalog (Hinzufuegen) */
@@ -2258,17 +2181,6 @@ textarea,
   color: var(--text-3);
 }
 
-/* Kachel-Platzhalter beim Ziehen */
-.kachel-platz {
-  border: 2px dashed var(--akzent);
-  border-radius: var(--r3);
-  background: color-mix(in srgb, var(--akzent) 8%, transparent);
-  display: grid;
-  place-items: center;
-  color: var(--akzent-stark);
-  font-size: 0.85rem;
-}
-
 /* ============================================================ Detail-Pane (Einstellungen) */
 .detail {
   grid-area: detail;
@@ -2512,46 +2424,6 @@ textarea,
   color: var(--text);
 }
 
-/* ============================================================ Theme-Schalter (Mockup-Leiste) */
-.mock-leiste {
-  position: fixed;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  gap: var(--a2);
-  align-items: center;
-  background: var(--flaeche);
-  border: 1px solid var(--rand);
-  border-radius: 999px;
-  padding: var(--a1);
-  box-shadow: var(--schatten-2);
-  z-index: 60;
-}
-.mock-leiste a.zur-galerie {
-  color: var(--text-2);
-  text-decoration: none;
-  font-size: 0.8rem;
-  padding: 0 var(--a2);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--a1);
-}
-.mock-leiste a.zur-galerie:hover { color: var(--akzent); }
-.mock-leiste .trenn { width: 1px; height: 20px; background: var(--rand); }
-.mock-leiste button {
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  cursor: pointer;
-}
-.mock-leiste button.aktiv {
-  background: var(--akzent-weich);
-  color: var(--akzent-stark);
-}
-
 /* ============================================================ Schwebe-Hilfe */
 .hilfe-fenster {
   position: fixed;
@@ -2676,76 +2548,6 @@ textarea,
   color: var(--text);
 }
 
-/* ============================================================ Galerie (index) */
-.galerie-seite {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--a6) var(--a4);
-}
-.galerie-kopf {
-  display: flex;
-  align-items: center;
-  gap: var(--a3);
-  margin-bottom: var(--a1);
-}
-.galerie-kopf .marke {
-  font-size: 1.6rem;
-}
-.galerie-unter {
-  color: var(--text-2);
-  margin: 0 0 var(--a5);
-}
-.galerie-titel {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-3);
-  margin: var(--a5) 0 var(--a3);
-}
-.galerie {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: var(--a3);
-}
-.karte-link {
-  display: block;
-  text-decoration: none;
-  color: var(--text);
-  background: var(--flaeche);
-  border: 1px solid var(--rand);
-  border-radius: var(--r2);
-  padding: var(--a4);
-  transition: border-color var(--schnell), background var(--schnell);
-}
-.karte-link:hover {
-  border-color: var(--akzent);
-  background: var(--flaeche-2);
-}
-.karte-link .nr {
-  font-size: 0.75rem;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-.karte-link h3 {
-  margin: var(--a1) 0;
-  font-size: 1.02rem;
-  display: flex;
-  align-items: center;
-  gap: var(--a2);
-}
-.karte-link h3 i,
-.karte-link h3 .mc {
-  color: var(--akzent);
-  width: 22px;
-  height: 22px;
-  text-align: center;
-}
-.karte-link p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-2);
-}
-
 /* ============================================================ Hilfsklassen */
 .reihe { display: flex; align-items: center; gap: var(--a2); }
 .reihe.luecke > .spacer { flex: 1; }
@@ -2819,8 +2621,7 @@ textarea,
   .nur-desktop { display: none; }
   .marke-txt { display: none; }
   .nur-desktop-inline { display: none; }
-  .app,
-  .app.mit-detail {
+  .app {
     grid-template-columns: 1fr;
     grid-template-areas:
       "kopf"
@@ -2864,55 +2665,6 @@ textarea,
   .radar-leiste { bottom: 8px; }
   .radar-legende,
   .temp-legende { bottom: 58px; }
-}
-
-/* Erzwungene Schmal-Ansicht: mobiles Layout unabhaengig vom Viewport (fuer handy.html) */
-.app.schmal {
-  grid-template-columns: 1fr;
-  grid-template-areas:
-    "kopf"
-    "inhalt";
-}
-.app.schmal > .nav,
-.app.schmal > .detail {
-  display: none;
-}
-.app.schmal .kopf-suche,
-.app.schmal .layout-tabs {
-  display: none;
-}
-.app.schmal .brett {
-  grid-template-columns: 1fr;
-  grid-auto-rows: auto;
-  padding: var(--a3);
-}
-.app.schmal .brett .kachel-w {
-  grid-column: 1 / -1;
-  grid-row: auto;
-  min-height: 140px;
-}
-
-/* Handy-Rahmen fuer die Vorschau (handy.html) */
-.handy-buehne {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: var(--a5);
-  background: var(--bg);
-}
-.handy {
-  width: 390px;
-  max-width: 100%;
-  height: 780px;
-  border: 10px solid #0b0f14;
-  border-radius: 38px;
-  overflow: hidden;
-  box-shadow: var(--schatten-2);
-  background: var(--bg);
-  position: relative;
-}
-.handy .app {
-  height: 100%;
 }
 
 /* ============================================================ gridstack-Integration */
