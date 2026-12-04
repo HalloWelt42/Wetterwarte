@@ -18,8 +18,16 @@ export function feuchteWort(prozent: number): string {
   return "sehr feucht";
 }
 
-export function taupunktWort(taupunkt: number): string {
-  if (taupunkt < 10) return "trockene Luft";
+/** Taupunkt in Worten. Die Schwüle-Stufen gelten erst ab 10 °C Taupunkt; darunter sagt der Abstand zur
+ *  Temperatur mehr: bei 0 °C und 91 % Feuchte liegt der Taupunkt bei -1 °C, und die Luft ist nahe der
+ *  Sättigung, nicht trocken. */
+export function taupunktWort(taupunkt: number, temp: number): string {
+  if (taupunkt < 10) {
+    const abstand = temp - taupunkt;
+    if (abstand < 2.5) return "Nebel möglich";
+    if (abstand > 15) return "trockene Luft";
+    return "nicht schwül";
+  }
   if (taupunkt < 16) return "angenehm";
   if (taupunkt < 19) return "leicht schwül";
   if (taupunkt < 22) return "schwül";

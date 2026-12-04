@@ -98,9 +98,10 @@
   .wertblock {
     max-width: 58%;
   }
+  /* Der Ring gibt nach, wenn "100 %" in schmalen Feldern (375 px) Platz braucht; zu klein zeichnet er sich nicht */
   .wolkenring {
-    flex: none;
-    width: 34px;
+    flex: 0 1 34px;
+    min-width: 0;
     height: 34px;
     display: flex;
   }

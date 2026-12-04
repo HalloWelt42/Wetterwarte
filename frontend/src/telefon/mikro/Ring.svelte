@@ -6,10 +6,12 @@
   let h = $state(0);
   const r = $derived(Math.min(b, h) / 2 - 5);
   const umfang = $derived(2 * Math.PI * r);
+  // Kleiner als das wäre bei 7 px Strich nur ein Klecks: dann lieber kein Ring
+  const MIN_R = 9;
 </script>
 
 <div class="mikro-feld" bind:clientWidth={b} bind:clientHeight={h}>
-  {#if b > 0 && h > 0 && r > 0}
+  {#if b > 0 && h > 0 && r >= MIN_R}
     <svg class="mikro" viewBox="0 0 {b} {h}" width={b} height={h} aria-hidden="true">
       <circle cx={b / 2} cy={h / 2} {r} style="fill: none; stroke: var(--flaeche-3); stroke-width: 7" />
       <circle

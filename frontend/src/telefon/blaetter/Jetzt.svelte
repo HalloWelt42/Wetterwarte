@@ -57,7 +57,7 @@
       <div class="wg">
         <div class="wg-kopf"><i class="fa-solid fa-water"></i>Taupunkt</div>
         <div class="wg-wert">{grad(j.taupunkt)}</div>
-        <div class="wg-unter">{taupunktWort(j.taupunkt)}</div>
+        <div class="wg-unter">{taupunktWort(j.taupunkt, j.temp)}</div>
       </div>
       <div class="wg">
         <div class="wg-kopf"><i class="fa-solid fa-gauge"></i>Luftdruck</div>

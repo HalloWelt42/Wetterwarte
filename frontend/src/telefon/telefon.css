@@ -613,6 +613,10 @@
 .tel .ts-zeile b { font-size: var(--s22); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .tel .ts-zeile small { margin-left: auto; font-size: var(--s15); font-weight: 700; color: var(--text-3); }
 .tel .tz.vier { grid-template-columns: 3.1em 2.1em minmax(0, 1fr) 1.9em 1.9em; }
+/* Tief und Hoch fest in ihren Spalten: fällt die Regenspalte bei großer Schrift weg (entbehrlich), rückt das Tief
+   sonst in die schrumpfende Spalte und läuft ins Hoch ("-3°-1°") */
+.tel .tz.vier .lo { grid-column: 4; }
+.tel .tz.vier .hi { grid-column: 5; }
 .tel .tz.mit-regen { grid-template-columns: 3.1em 2.1em minmax(0, 2.4em) 1.9em minmax(0, 1fr) 1.9em; }
 .tel .tz .regen { text-align: right; white-space: nowrap; }
 .tel .tz.vier .hi { text-align: right; }

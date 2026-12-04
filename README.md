@@ -64,6 +64,13 @@ cd backend  && uv run uvicorn wetterwarte.main:app --reload --port <BACKEND_PORT
 cd frontend && npm install && npm run dev
 ```
 
+Tests:
+
+```bash
+cd backend  && uv run pytest
+cd frontend && npm test
+```
+
 Die Ports stehen in der erzeugten `.env` (Standardbereich ab 6150). Das Frontend spricht das
 Backend same-origin über den Vite-Proxy an (kein CORS nötig).
 
