@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Wurzel der Telefonansicht (docs/TELEFON.md): Seiten Karte, Wetter, Gesundheit und Mehr,
+  // Wurzel der Telefonansicht (docs/TELEFON.md): Seiten Karte, Lage, Wetter, Gesundheit und Mehr,
   // darüber Blätter. Schriftstufe und Nachtbetrieb setzen data-Attribute an .tel, alle Farben
   // und Größen folgen daraus über die Variablen in telefon.css.
   import { onMount } from "svelte";
@@ -18,6 +18,7 @@
   import Karte from "./ansichten/Karte.svelte";
   import Orte from "./ansichten/Orte.svelte";
   import Mehr from "./ansichten/Mehr.svelte";
+  import Lage from "./ansichten/Lage.svelte";
   import WarnungenBlatt from "./blaetter/Warnungen.svelte";
   import LageBlatt from "./blaetter/Lage.svelte";
   import MeldungenBlatt from "./blaetter/Meldungen.svelte";
@@ -90,6 +91,8 @@
   <div class="schale">
     {#if ansicht.reiter === "karte"}
       <Karte />
+    {:else if ansicht.reiter === "lage"}
+      <Lage />
     {:else if ansicht.reiter === "mehr"}
       <Mehr />
     {:else}

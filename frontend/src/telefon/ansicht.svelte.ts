@@ -7,9 +7,11 @@ import { geraet, setzeNacht, setzeUebersteuerung } from "./geraet.svelte";
 import { profile } from "./profil.svelte";
 import { standVon } from "./wetter.svelte";
 
-// Karte, Wetter und Gesundheit sind Seiten, zwischen denen man wischt; Mehr nur über die Leiste.
-export type Reiter = "karte" | "wetter" | "gesundheit" | "mehr";
-export const WISCHSEITEN: Reiter[] = ["karte", "wetter", "gesundheit"];
+// Karte, Lage, Wetter und Gesundheit sind Seiten, zwischen denen man wischt; Mehr nur über die Leiste.
+// Lage ist die Startseite (HELF-335).
+export type Reiter = "karte" | "lage" | "wetter" | "gesundheit" | "mehr";
+export const WISCHSEITEN: Reiter[] = ["karte", "lage", "wetter", "gesundheit"];
+const START: Reiter = "lage";
 const REITER: Reiter[] = [...WISCHSEITEN, "mehr"];
 
 export type Blatt =
@@ -31,7 +33,7 @@ function blattAusAdresse(wert: string | null): Blatt | null {
 const adresse = new URLSearchParams(location.search);
 
 export const ansicht = $state<{ reiter: Reiter; ort: string; blatt: Blatt | null }>({
-  reiter: REITER.includes(adresse.get("ansicht") as Reiter) ? (adresse.get("ansicht") as Reiter) : "wetter",
+  reiter: REITER.includes(adresse.get("ansicht") as Reiter) ? (adresse.get("ansicht") as Reiter) : START,
   ort: adresse.get("ort") || lies<string>("telefon.ort", ""),
   // ?blatt= öffnet beim Start ein Blatt: schaukasten zum Prüfen, warnungen und lage beim Antippen einer Mitteilung
   blatt: blattAusAdresse(adresse.get("blatt")),
@@ -77,7 +79,7 @@ export function folgeAdresse(ziel: string): void {
 /** Adresse nachführen (ohne neuen Verlaufseintrag). */
 export function adresseSpiegeln(): void {
   const p = new URLSearchParams();
-  if (ansicht.reiter !== "wetter") p.set("ansicht", ansicht.reiter);
+  if (ansicht.reiter !== START) p.set("ansicht", ansicht.reiter);
   if (ansicht.ort) p.set("ort", ansicht.ort);
   if (profile.aktivId) p.set("profil", profile.aktivId);
   const ziel = `${location.pathname}${p.size ? `?${p}` : ""}`;

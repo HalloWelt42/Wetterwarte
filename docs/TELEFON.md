@@ -31,9 +31,10 @@ Entwürfe: `mockups/telefon/` (Galerie `mockups/index.html`, Abschnitt Telefon).
 
 | Bereich | Inhalt |
 |---|---|
-| Reiterleiste | **Karte**, **Wetter**, **Gesundheit**, **Mehr**. |
-| Wischseiten | Karte, Wetter und Gesundheit in dieser Reihenfolge; Wetter ist die Startseite. Waagerecht wischen auf Wetter oder Gesundheit wechselt zur Nachbarseite. Auf der Karte wird gepannt, gewechselt wird dort über die Leiste. |
+| Reiterleiste | **Karte**, **Lage**, **Wetter**, **Gesundheit**, **Mehr**. |
+| Wischseiten | Karte, Lage, Wetter und Gesundheit in dieser Reihenfolge; Lage ist die Startseite. Waagerecht wischen auf Lage, Wetter oder Gesundheit wechselt zur Nachbarseite. Auf der Karte wird gepannt, gewechselt wird dort über die Leiste. |
 | Kopf (steht) | Ort mit Pfeil (Tippen öffnet die Orte als Blatt), Stand mit Frischepunkt (grün, gelb ab 15 Minuten, rot ab einer Stunde oder ohne Verbindung), Punkte der Orte. Wischen über dem Kopf wechselt den Ort. |
+| Lage | Ein Satz, was los ist und was kommt, darunter der nächste Abschnitt, das Wetter jetzt, was gerade gilt (Warnungen, nächstes Ereignis aus der Lage), ein Ausblick in vier Schritten bis zum Ende der Vorhersage und höchstens drei auffällige Werte (Böen, gefühlte Temperatur, Sicht, UV, Pollen, Luft). Regeln und Schwellen in `frontend/src/telefon/lage/regeln.json`, ausgewertet in `lagebild.ts`. |
 | Wetter | Kachelraster der Seite "wetter" des Profils. Darüber das Warnband, solange auf der Seite keine Warnkachel steht. |
 | Gesundheit | Kachelraster der Seite "gesundheit": UV, Luft, Pollen, Messwerte. |
 | Karte | Vollbild-Karte am Ort mit kleinen runden Symbolschaltern, jeder einzeln und unabhängig, je Gerät gemerkt: Gewitter (Blitze), Warnungen, Hell/Dunkel, Detailkarte (Beschriftung, Straßen), Regenradar (mit Abspielleiste gemessen bis +2 h), Wind. MapLibre wird erst hier geladen. |

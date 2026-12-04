@@ -1,0 +1,178 @@
+{
+  "hinweis": "Regeln der Seite Lage (HELF-335): wie aus den Vorhersagewerten Sätze, Ausblick und auffällige Werte werden. Ausgewertet in lagebild.ts.",
+  "abschnitte": {
+    "nacht_ab": 17,
+    "tag_ab": 5,
+    "tag_bis": 18,
+    "nacht_bis": 8
+  },
+  "zustaende": [
+    {
+      "schluessel": "gewittrig",
+      "codes": [
+        95,
+        96,
+        99
+      ],
+      "ab_stunden": 1,
+      "adjektiv": "gewittrig",
+      "tag": "gewittrig",
+      "nacht": "gewittrig",
+      "nass": true
+    },
+    {
+      "schluessel": "winterlich",
+      "codes": [
+        71,
+        73,
+        75,
+        77,
+        85,
+        86
+      ],
+      "ab_stunden": 2,
+      "adjektiv": "winterlich",
+      "tag": "winterlich",
+      "nacht": "winterlich",
+      "nass": true
+    },
+    {
+      "schluessel": "nass",
+      "codes": [
+        51,
+        53,
+        55,
+        56,
+        57,
+        61,
+        63,
+        65,
+        66,
+        67,
+        80,
+        81,
+        82
+      ],
+      "ab_stunden": 2,
+      "adjektiv": "nass",
+      "tag": "nass",
+      "nacht": "nass",
+      "nass": true
+    },
+    {
+      "schluessel": "trueb",
+      "codes": [
+        45,
+        48
+      ],
+      "ab_stunden": 3,
+      "adjektiv": "neblig",
+      "tag": "neblig",
+      "nacht": "neblig",
+      "nass": false
+    },
+    {
+      "schluessel": "grau",
+      "codes": [
+        3
+      ],
+      "ab_stunden": 0,
+      "adjektiv": "grau",
+      "tag": "grau",
+      "nacht": "bedeckt",
+      "nass": false
+    },
+    {
+      "schluessel": "freundlich",
+      "codes": [
+        1,
+        2
+      ],
+      "ab_stunden": 0,
+      "adjektiv": "freundlich",
+      "tag": "freundlich",
+      "nacht": "meist klar",
+      "nass": false,
+      "adjektiv_nacht": "meist klar"
+    },
+    {
+      "schluessel": "klar",
+      "codes": [
+        0
+      ],
+      "ab_stunden": 0,
+      "adjektiv": "klar",
+      "tag": "sonnig",
+      "nacht": "klar",
+      "nass": false
+    }
+  ],
+  "stuermisch_ab_boeen": 60,
+  "frost_unter": 0,
+  "hitze_ab": 30,
+  "temperaturworte": [
+    {
+      "unter": 0,
+      "wort": "frostig"
+    },
+    {
+      "unter": 5,
+      "wort": "kalt"
+    },
+    {
+      "unter": 12,
+      "wort": "kühl"
+    },
+    {
+      "unter": 18,
+      "wort": "mild"
+    },
+    {
+      "unter": 25,
+      "wort": "warm"
+    },
+    {
+      "unter": 999,
+      "wort": "heiß"
+    }
+  ],
+  "trend": {
+    "temperatur_ab": 4,
+    "mild_unter": 15
+  },
+  "ausblick": {
+    "eintraege": 4,
+    "regen_ab_prozent": 30,
+    "boeen_ab": 50
+  },
+  "windworte": [
+    {
+      "unter": 12,
+      "wort": "kaum Wind"
+    },
+    {
+      "unter": 30,
+      "wort": "etwas Wind"
+    },
+    {
+      "unter": 50,
+      "wort": "windig"
+    },
+    {
+      "unter": 999,
+      "wort": "stürmisch"
+    }
+  ],
+  "auffaellig": {
+    "hoechstens": 3,
+    "stunden": 12,
+    "boeen_ab": 50,
+    "gefuehlt_hitze_ab": 30,
+    "gefuehlt_kaelte_bis": -10,
+    "uv_ab": 3,
+    "uv_bis_stunde": 17,
+    "pollen_ab": 2,
+    "luft_ab": 40,
+    "sicht_unter_km": 1
+  }
+}
