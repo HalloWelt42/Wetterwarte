@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { meteocon } from "../kern/icons";
   import { thema, themaUmschalten } from "./thema.svelte";
   import { ui } from "./ui.svelte";
   import { layoutState, setzeAktiv, profilIcon } from "./layout.svelte";
@@ -11,7 +10,7 @@
 
 <header class="kopf">
   <button class="icon-knopf nur-mobil" title="Menü" aria-label="Menü öffnen" onclick={() => (ui.menu = true)}><i class="fa-solid fa-bars"></i></button>
-  <div class="marke"><img class="mc" src={meteocon("partly-cloudy-day")} alt="" /> <span class="marke-txt">Wetterwarte</span></div>
+  <div class="marke"><img class="symbol" src="/symbol-frei.svg" alt="" /> <span class="marke-txt">Wetterwarte</span></div>
   <KopfSuche />
   <div class="layout-tabs">
     {#each layoutState.liste as l}

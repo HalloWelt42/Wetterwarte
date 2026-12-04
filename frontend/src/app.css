@@ -162,13 +162,14 @@ textarea {
   letter-spacing: 0.2px;
   white-space: nowrap;
 }
-.marke i,
-.marke .mc {
+.marke i {
   color: var(--akzent);
 }
-.marke .mc {
-  width: 26px;
-  height: 26px;
+/* App-Symbol freigestellt (frontend/public/symbol-frei.svg, HELF-332) */
+.marke .symbol {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
 }
 .kopf-suche-wrap {
   position: relative;
