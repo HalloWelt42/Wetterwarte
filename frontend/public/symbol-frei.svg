@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="175 178 660 666" width="660" height="666">
+<title>Wetterwarte</title>
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1f4a"/><stop offset="0.55" stop-color="#1d4b8f"/><stop offset="0.85" stop-color="#4a78b8"/><stop offset="1" stop-color="#d8925a"/></linearGradient>
+<radialGradient id="gl" gradientUnits="userSpaceOnUse" cx="512" cy="560" r="560"><stop offset="0" stop-color="#ffd75a" stop-opacity="0.18"/><stop offset="0.15" stop-color="#ffd75a" stop-opacity="0.162"/><stop offset="0.3" stop-color="#ffd75a" stop-opacity="0.122"/><stop offset="0.45" stop-color="#ffd75a" stop-opacity="0.079"/><stop offset="0.6" stop-color="#ffd75a" stop-opacity="0.043"/><stop offset="0.75" stop-color="#ffd75a" stop-opacity="0.018"/><stop offset="0.88" stop-color="#ffd75a" stop-opacity="0.005"/><stop offset="1" stop-color="#ffd75a" stop-opacity="0.0"/></radialGradient>
+<radialGradient id="sch" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000000" stop-opacity="0.6"/><stop offset="0.15" stop-color="#000000" stop-opacity="0.54"/><stop offset="0.3" stop-color="#000000" stop-opacity="0.408"/><stop offset="0.45" stop-color="#000000" stop-opacity="0.264"/><stop offset="0.6" stop-color="#000000" stop-opacity="0.144"/><stop offset="0.75" stop-color="#000000" stop-opacity="0.06"/><stop offset="0.88" stop-color="#000000" stop-opacity="0.017"/><stop offset="1" stop-color="#000000" stop-opacity="0.0"/></radialGradient>
+<linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c4d6"/><stop offset="0.4" stop-color="#6a7890"/><stop offset="1" stop-color="#2e3a52"/></linearGradient>
+<linearGradient id="wu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3a52"/><stop offset="1" stop-color="#141a28"/></linearGradient>
+<linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.4" stop-color="#ffe066"/><stop offset="1" stop-color="#f2a20c"/></linearGradient>
+<linearGradient id="re" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ecff"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient>
+</defs>
+<g transform="matrix(1 0 0 1 0 -60)">
+<path d="M270.0 600.0A121.0 121.0 0 0 1 237.0 380.0A143.0 143.0 0 0 1 446.0 281.0A187.0 187.0 0 0 1 732.0 358.0A132.0 132.0 0 0 1 765.0 600.0Z" fill="url(#wu)" transform="translate(0 16)"/>
+<path d="M270.0 600.0A121.0 121.0 0 0 1 237.0 380.0A143.0 143.0 0 0 1 446.0 281.0A187.0 187.0 0 0 1 732.0 358.0A132.0 132.0 0 0 1 765.0 600.0Z" fill="url(#wd)"/>
+<path d="M330 330A160 160 0 0 1 560 290" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="22" stroke-linecap="round"/>
+<path d="M330 660l-18 54" stroke="url(#re)" stroke-width="14" stroke-linecap="round"/><path d="M390 720l-18 54" stroke="url(#re)" stroke-width="14" stroke-linecap="round"/><path d="M680 660l-18 54" stroke="url(#re)" stroke-width="14" stroke-linecap="round"/><path d="M740 720l-18 54" stroke="url(#re)" stroke-width="14" stroke-linecap="round"/><path d="M300 780l-18 54" stroke="url(#re)" stroke-width="14" stroke-linecap="round"/>
+<path d="M540 560L440 740H520L470 900L640 680H556L610 560Z" fill="url(#bl)"/>
+</g>
+</svg>

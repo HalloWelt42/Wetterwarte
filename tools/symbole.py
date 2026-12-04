@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""Leitet aus frontend/public/symbol.svg den Symbolsatz für Browser-Tabs, Startbildschirm und PWA ab
-(Vorlage des Appkerns, tools/symbole.py).
+"""Leitet aus den Quellen in frontend/public den Symbolsatz für Browser-Tabs, Startbildschirm und PWA ab.
 
-Einzige Quelle ist symbol.svg: ein Rechteck über die ganze Fläche als Grund, danach das Motiv. Erzeugt in
-frontend/public:
-  favicon.ico                                   16, 32 und 48 in einer Datei
-  favicon-32.png                                wie die Quelle, mit durchsichtigen Ecken (Tab im Browser)
-  icon-192.png, icon-512.png                    Grund randlos und deckend (purpose any; iOS 18 nimmt für den
-                                                Startbildschirm diese aus dem Manifest, nicht das apple-touch-icon,
-                                                und zeigt mit durchsichtigen Ecken kein Symbol; die Ecken rundet
-                                                das Gerät selbst)
-  icon-maskable-192.png, icon-maskable-512.png  Grund randlos, Motiv in der sicheren Zone (purpose maskable)
-  apple-touch-icon.png                          180, Grund randlos und deckend
+Quellen (HELF-332, Entwurf "Gewitter", Herkunft 00_Private/Entwürfe/App-Symbole/Wetterwarte 2026-12-04):
+  symbol.svg                   Abendhimmel randlos, Gewitterwolke mit Blitz (Startbildschirm, installierte App)
+  symbol-maskierbar.svg        dasselbe, Motiv in der sicheren Zone (purpose maskable)
+  symbol-frei.svg              das Motiv freigestellt, für Stellen ohne eigenen Grund
+  favicon.svg                  flaches Tab-Symbol, Wolke mit Blitz randlos auf dem 64er-Raster
+  favicon-16.svg               dasselbe pixelgenau auf das 16er-Raster gezeichnet
+Erzeugt in frontend/public:
+  favicon.ico (16, 32, 48), favicon-16.png, favicon-32.png   Tab, 16 aus favicon-16.svg
+  icon-192.png, icon-512.png                    aus symbol.svg, deckend (purpose any; iOS 18 nimmt für den
+                                                Startbildschirm diese aus dem Manifest und zeigt mit durchsichtigen
+                                                Ecken kein Symbol; die Ecken rundet das Gerät selbst)
+  icon-maskable-192.png, icon-maskable-512.png  aus symbol-maskierbar.svg (purpose maskable)
+  icon-frei-512.png                             aus symbol-frei.svg, durchsichtig, mittig auf Quadrat
+  apple-touch-icon.png                          180, aus symbol.svg, deckend
 
-Kein SVG-Symbol: Seiten melden nur PNG (siehe frontend/telefon.html), weil das iPhone ein SVG- oder
+Kein SVG-Symbol in den Seiten: sie melden nur PNG (siehe frontend/telefon.html), weil das iPhone ein SVG- oder
 "sizes=any"-Symbol beim Hinzufügen zum Home-Bildschirm vorzieht und dann nur den Anfangsbuchstaben zeigt.
 
-Die Bilder liegen im Repo und werden nie zur Laufzeit erzeugt. Nach einer Änderung an symbol.svg neu erzeugen:
+Die Bilder liegen im Repo und werden nie zur Laufzeit erzeugt. Nach einer Änderung an einer Quelle neu erzeugen:
   python3 tools/symbole.py
 Braucht cairosvg (mit der Cairo-Bibliothek, auf dem Mac aus Homebrew) und Pillow, nur auf dem Rechner, der die
 Bilder erzeugt.
@@ -25,62 +28,50 @@ Bilder erzeugt.
 from __future__ import annotations
 
 import io
-import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import cairosvg
 from PIL import Image
 
 OEFFENTLICH = Path(__file__).resolve().parent.parent / "frontend" / "public"
-QUELLE = OEFFENTLICH / "symbol.svg"
-SVG = "http://www.w3.org/2000/svg"
-# Anteil des Motivs am maskierbaren Symbol: alles bleibt im Kreis mit 80 % Durchmesser, den kein Gerät beschneidet
-SICHERE_ZONE = 0.66
 
 
-def rastern(svg: bytes, groesse: int) -> Image.Image:
-    png = cairosvg.svg2png(bytestring=svg, output_width=groesse, output_height=groesse)
+def lies(name: str) -> bytes:
+    return (OEFFENTLICH / name).read_bytes()
+
+
+def rastern(svg: bytes, breite: int, hoehe: int | None = None) -> Image.Image:
+    png = cairosvg.svg2png(bytestring=svg, output_width=breite, output_height=hoehe or breite)
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-def randlos(svg: bytes, anteil: float) -> bytes:
-    """Grund ohne runde Ecken über die ganze Fläche, Motiv um die Mitte auf anteil verkleinert."""
-    ET.register_namespace("", SVG)
-    wurzel = ET.fromstring(svg)
-    _, _, breite, hoehe = (float(z) for z in wurzel.get("viewBox", "").split())
-    grund = next((k for k in wurzel if k.tag == f"{{{SVG}}}rect" and float(k.get("width", 0)) == breite
-                  and float(k.get("height", 0)) == hoehe), None)
-    if grund is None:
-        sys.exit(f"{QUELLE}: Rechteck über die ganze Fläche (Grund) fehlt")
-    grund.attrib.pop("rx", None)
-    grund.attrib.pop("ry", None)
-    if anteil != 1:
-        motiv = [k for k in wurzel if k is not grund and k.tag != f"{{{SVG}}}defs"]
-        x, y = breite / 2, hoehe / 2
-        gruppe = ET.SubElement(wurzel, f"{{{SVG}}}g", transform=f"translate({x:g} {y:g}) scale({anteil}) translate({-x:g} {-y:g})")
-        for k in motiv:
-            wurzel.remove(k)
-            gruppe.append(k)
-    return ET.tostring(wurzel)
+def quadratisch(svg: bytes, groesse: int) -> Image.Image:
+    """Freigestelltes Bild in seinem Seitenverhältnis mittig auf eine durchsichtige quadratische Fläche."""
+    probe = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg)))   # natürliche Größe aus width und height
+    massstab = groesse / max(probe.size)
+    bild = rastern(svg, round(probe.width * massstab), round(probe.height * massstab))
+    flaeche = Image.new("RGBA", (groesse, groesse), (0, 0, 0, 0))
+    flaeche.alpha_composite(bild, ((groesse - bild.width) // 2, (groesse - bild.height) // 2))
+    return flaeche
 
 
-def deckend(svg: bytes, groesse: int) -> Image.Image:
-    return rastern(svg, groesse).convert("RGB")
+def speichern(bild: Image.Image, name: str) -> None:
+    bild.save(OEFFENTLICH / name, optimize=True)
 
 
 def main() -> None:
-    quelle = QUELLE.read_bytes()
+    symbol, maskierbar, tab = lies("symbol.svg"), lies("symbol-maskierbar.svg"), lies("favicon.svg")
 
-    ico = [rastern(quelle, g) for g in (48, 32, 16)]
+    ico = [rastern(tab, 48), rastern(tab, 32), rastern(lies("favicon-16.svg"), 16)]
     ico[0].save(OEFFENTLICH / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[1:])
-    rastern(quelle, 32).save(OEFFENTLICH / "favicon-32.png", optimize=True)
-    voll, rand = randlos(quelle, 1), randlos(quelle, SICHERE_ZONE)
+    speichern(ico[1], "favicon-32.png")
+    speichern(ico[2], "favicon-16.png")
     for groesse in (192, 512):
-        deckend(voll, groesse).save(OEFFENTLICH / f"icon-{groesse}.png", optimize=True)
-        deckend(rand, groesse).save(OEFFENTLICH / f"icon-maskable-{groesse}.png", optimize=True)
-    deckend(voll, 180).save(OEFFENTLICH / "apple-touch-icon.png", optimize=True)
-    print(f"Symbolsatz aus {QUELLE.name} erzeugt in {OEFFENTLICH}")
+        speichern(rastern(symbol, groesse).convert("RGB"), f"icon-{groesse}.png")
+        speichern(rastern(maskierbar, groesse).convert("RGB"), f"icon-maskable-{groesse}.png")
+    speichern(quadratisch(lies("symbol-frei.svg"), 512), "icon-frei-512.png")
+    speichern(rastern(symbol, 180).convert("RGB"), "apple-touch-icon.png")   # iOS füllt Durchsichtiges sonst schwarz
+    print(f"Symbolsatz erzeugt in {OEFFENTLICH}")
 
 
 if __name__ == "__main__":
