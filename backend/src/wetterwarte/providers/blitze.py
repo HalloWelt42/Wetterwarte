@@ -33,13 +33,18 @@ def richtung(grad: float) -> str:
     return _RICHTUNGEN[round(grad / 45) % 8]
 
 
-# Einschläge der letzten Stunde im Umkreis von rund 140 km; mehr kommen dort praktisch nie vor.
+# Einschläge der letzten Stunde im Umkreis von 140 km; mehr kommen dort praktisch nie vor.
 _GRENZE = 3000
+UMKREIS_KM = 140
+STUNDE_MS = 3_600_000
 
 
 async def hole(lat: float, lon: float) -> dict:
-    """Einschläge der letzten Stunde: Anzahl, die drei neuesten als Text (Desktop) und alle als
-    Rohwerte mit Abstand, Peilung und Zeit (Telefon), neueste zuerst."""
+    """Rohwerte der Einschläge der letzten Stunde im Umkreis: Abstand, Peilung und Zeit, neueste zuerst.
+
+    Abgefragt wird ein Rechteck um den Ort; seine Ecken liegen weiter weg als der Umkreis und zählen nicht mit.
+    Zählen und Beschriften ("vor 3 Min") geschieht erst beim Ausliefern in `darstellung`, weil die Rohwerte bis
+    zu zehn Minuten im Zwischenspeicher liegen."""
     d = 1.3
     params = {"north": lat + d, "south": lat - d, "east": lon + d * 1.6, "west": lon - d * 1.6, "limit": _GRENZE}
     # trust_env=False: keine Proxy-Umleitung fuer den lokalen Pi-Dienst (LAN).
@@ -52,13 +57,23 @@ async def hole(lat: float, lon: float) -> dict:
     einschlaege = []
     for s in sorted(strikes, key=lambda x: -x.get("t", 0)):
         t = s.get("t", 0)
-        if jetzt_ms - t > 3_600_000:
+        if jetzt_ms - t > STUNDE_MS:
             continue
-        einschlaege.append({
-            "km": round(_distanz_km(lat, lon, s["lat"], s["lon"]), 1),
-            "grad": round(_peilung(lat, lon, s["lat"], s["lon"])),
-            "zeit": t,
-        })
+        km = _distanz_km(lat, lon, s["lat"], s["lon"])
+        if km > UMKREIS_KM:
+            continue
+        einschlaege.append({"km": round(km, 1), "grad": round(_peilung(lat, lon, s["lat"], s["lon"])), "zeit": t})
+    return {"einschlaege": einschlaege}
+
+
+def aktuelle(roh: dict, jetzt_ms: float, fenster_ms: float = STUNDE_MS) -> list[dict]:
+    """Einschläge, die zum Zeitpunkt jetzt_ms höchstens fenster_ms alt sind (neueste zuerst)."""
+    return [e for e in roh.get("einschlaege") or [] if 0 <= jetzt_ms - e["zeit"] <= fenster_ms]
+
+
+def darstellung(roh: dict, jetzt_ms: float) -> dict:
+    """Desktop-Form zum Zeitpunkt der Anfrage: Anzahl der letzten Stunde, die drei neuesten als Text, alle Rohwerte."""
+    einschlaege = aktuelle(roh, jetzt_ms)
     liste = [
         {
             "zeit": f"vor {max(0, round((jetzt_ms - e['zeit']) / 60_000))} Min",

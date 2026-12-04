@@ -11,6 +11,7 @@ import httpx
 
 from ..config import settings
 from ..gemeinsam import wetterbild
+from ..wettercode import anzeige_code
 from ..zeit import jetzt
 
 _WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
@@ -40,6 +41,20 @@ def _temp_klasse(t: float) -> str:
 def _zustand(code: int, tag: bool) -> tuple[str, str]:
     """WMO-Wettercode zu (Meteocon-Name, deutscher Text), aus gemeinsam/wettercodes.json."""
     return wetterbild(code, tag)
+
+
+def _wert(reihen: dict, name: str, i: int) -> float | None:
+    """Wert i einer Reihe der Antwort, None wenn die Reihe fehlt (ältere Zwischenstände) oder leer ist."""
+    werte = reihen.get(name) or []
+    w = werte[i] if i < len(werte) else None
+    return float(w) if isinstance(w, int | float) else None
+
+
+def code_jetzt(c: dict, h: dict, idx: int) -> int:
+    """Wettercode der Anzeige jetzt: fällt weder in der laufenden Viertelstunde noch in der Stunde etwas, die Bewölkung
+    (wettercode.anzeige_code). Gilt für Desktop und Telefon (kompakt._jetzt)."""
+    mengen = [w for w in (c.get("precipitation"), _wert(h, "precipitation", idx)) if isinstance(w, int | float)]
+    return anzeige_code(int(c["weather_code"]), max(mengen) if mengen else None, c.get("cloud_cover"))
 
 
 def jetzt_index(zeiten: list[str], aktuell: str) -> int:
@@ -94,7 +109,7 @@ _STUNDEN = (
 )
 _TAGE = (
     "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,"
-    "sunrise,sunset,daylight_duration,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max"
+    "sunrise,sunset,daylight_duration,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,cloud_cover_mean"
 )
 
 
@@ -146,10 +161,10 @@ def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict
     """Rohantwort in die Anzeigeform der Desktop-Kacheln bringen."""
     c = d["current"]
     tag = bool(c["is_day"])
-    icon, text = _zustand(int(c["weather_code"]), tag)
-
     h = d["hourly"]
     idx = jetzt_index(h["time"], c["time"])
+    code = code_jetzt(c, h, idx)
+    icon, text = _zustand(code, tag)
     sicht_m = h["visibility"][idx] if h.get("visibility") else None
 
     aktuell = {
@@ -159,7 +174,7 @@ def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict
         "tageshoch": round(d["daily"]["temperature_2m_max"][0]),
         "zustandText": text,
         "icon": icon,
-        "weatherCode": int(c["weather_code"]),
+        "weatherCode": code,
         "feuchte": round(c["relative_humidity_2m"]),
         "wind": round(c["wind_speed_10m"]),
         "windRichtung": _himmelsrichtung(c["wind_direction_10m"]),
@@ -174,7 +189,8 @@ def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict
 
     stunden = []
     for i in range(idx, min(idx + 18, len(h["time"]))):
-        icon_h, _ = _zustand(int(h["weather_code"][i]), bool(h["is_day"][i]))
+        code_h = anzeige_code(int(h["weather_code"][i]), _wert(h, "precipitation", i), _wert(h, "cloud_cover", i))
+        icon_h, _ = _zustand(code_h, bool(h["is_day"][i]))
         druck_h = h.get("pressure_msl")
         stunden.append({
             "zeit": "jetzt" if i == idx else h["time"][i][11:13],
@@ -193,7 +209,8 @@ def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict
     spanne = max(1, woche_max - woche_min)
     tage = []
     for i in range(len(dl["time"])):
-        icon_t, _ = _zustand(int(dl["weather_code"][i]), True)
+        code_t = anzeige_code(int(dl["weather_code"][i]), _wert(dl, "precipitation_sum", i), _wert(dl, "cloud_cover_mean", i))
+        icon_t, _ = _zustand(code_t, True)
         dt = date.fromisoformat(dl["time"][i])
         tage.append({
             "kurz": "Heute" if i == 0 else _WOCHENTAGE[dt.weekday()],

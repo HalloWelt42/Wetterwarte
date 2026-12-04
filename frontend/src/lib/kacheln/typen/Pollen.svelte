@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { OrtDaten } from "../../ortdaten.svelte";
+  import { dwdStand } from "../../../kern/zeit";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
   let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
@@ -48,7 +49,7 @@
       </div>
     {/each}
   </div>
-  <div class="pollen-stand">Stand: {pollenDaten.last_update}</div>
+  {#if pollenDaten.last_update}<div class="pollen-stand">Stand: {dwdStand(pollenDaten.last_update)}</div>{/if}
 {:else}
   <div class="kw-leer"><i class="fa-solid fa-seedling"></i><div>Keine Pollendaten</div></div>
 {/if}

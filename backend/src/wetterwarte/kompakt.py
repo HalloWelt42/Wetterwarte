@@ -9,7 +9,8 @@ from datetime import date, datetime, timedelta
 from . import lage, wetterdienst
 from .bereiche import Ergebnis
 from .models.ort import Ort
-from .providers.openmeteo import jetzt_index, viertel_index
+from .providers import blitze as blitze_quelle
+from .providers.openmeteo import code_jetzt, jetzt_index, viertel_index
 from .schemas.kompakt import (
     Bereich,
     Blitze,
@@ -26,6 +27,7 @@ from .schemas.kompakt import (
     Tag,
     Warnung,
 )
+from .wettercode import anzeige_code
 from .zeit import jetzt, lokal, zone
 
 ZURUECK_H = 6
@@ -47,6 +49,11 @@ def _zahl(wert: object, ersatz: float = 0.0) -> float:
     return float(wert) if isinstance(wert, int | float) else ersatz
 
 
+def _mm(wert: object) -> float | None:
+    """Zahl oder None (fehlende Angabe), für Werte, bei denen 0 und "unbekannt" verschieden sind."""
+    return float(wert) if isinstance(wert, int | float) else None
+
+
 def _jetzt(roh: dict, tz: str, h: dict, idx: int) -> Jetzt:
     c = roh["current"]
     druck = h.get("pressure_msl") or []
@@ -58,7 +65,7 @@ def _jetzt(roh: dict, tz: str, h: dict, idx: int) -> Jetzt:
         zeit=lokal(c["time"], tz),
         temp=_zahl(c["temperature_2m"]),
         gefuehlt=_zahl(c["apparent_temperature"]),
-        code=int(c["weather_code"]),
+        code=code_jetzt(c, h, idx),
         tag=bool(c["is_day"]),
         feuchte=_zahl(c["relative_humidity_2m"]),
         taupunkt=_zahl(c["dew_point_2m"]),
@@ -90,7 +97,7 @@ def _stunden(h: dict, tz: str, idx: int) -> tuple[list[Stunde], int]:
                 zeit=lokal(h["time"][i], tz),
                 temp=_zahl(feld("temperature_2m", i)),
                 gefuehlt=_zahl(feld("apparent_temperature", i)),
-                code=int(_zahl(feld("weather_code", i))),
+                code=anzeige_code(int(_zahl(feld("weather_code", i))), _mm(feld("precipitation", i)), _mm(feld("cloud_cover", i))),
                 tag=bool(feld("is_day", i)),
                 regen_wahrsch=feld("precipitation_probability", i),
                 regen_mm=_zahl(feld("precipitation", i)),
@@ -130,7 +137,7 @@ def _tage(d: dict, tz: str, h: dict) -> list[Tag]:
         tage.append(
             Tag(
                 datum=date.fromisoformat(datum),
-                code=int(_zahl(feld("weather_code"))),
+                code=anzeige_code(int(_zahl(feld("weather_code"))), _mm(feld("precipitation_sum")), _mm(feld("cloud_cover_mean"))),
                 hoch=_zahl(feld("temperature_2m_max")),
                 tief=_zahl(feld("temperature_2m_min")),
                 regen_wahrsch=feld("precipitation_probability_max"),
@@ -212,12 +219,12 @@ def regen_kachel(r: Regen | None) -> dict | None:
 
 def _blitze(roh: dict) -> Blitze:
     jetzt_ms = jetzt().timestamp() * 1000
-    alle = roh.get("einschlaege") or []
-    letzte_30 = [e for e in alle if jetzt_ms - e["zeit"] <= 30 * 60_000]
+    alle = blitze_quelle.aktuelle(roh, jetzt_ms)
+    letzte_30 = blitze_quelle.aktuelle(roh, jetzt_ms, 30 * 60_000)
     naechster = min(letzte_30, key=lambda e: e["km"], default=None)
     return Blitze(
         anzahl_30=len(letzte_30),
-        anzahl_60=int(roh.get("anzahl") or len(alle)),
+        anzahl_60=len(alle),
         naechster_km=naechster["km"] if naechster else None,
         naechster_grad=naechster["grad"] if naechster else None,
         zuletzt=datetime.fromtimestamp(alle[0]["zeit"] / 1000, tz=jetzt().tzinfo) if alle else None,

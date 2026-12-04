@@ -90,3 +90,10 @@ export function tagNummer(zeit: Date | string, zone: string): number {
 export function tageBis(zeit: Date | string, jetzt: Date, zone: string): number {
   return tagNummer(zeit, zone) - tagNummer(jetzt, zone);
 }
+
+/** Zeitangabe des Wetterdienstes wie "2026-12-04 11:00 Uhr" (Ortszeit Deutschland) als "04.12., 11:00 Uhr".
+ *  Andere Formen bleiben, wie sie sind; nie wird eine Zeit erfunden. */
+export function dwdStand(text: string): string {
+  const t = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(text.trim());
+  return t ? `${t[3]}.${t[2]}., ${t[4]} Uhr` : text;
+}

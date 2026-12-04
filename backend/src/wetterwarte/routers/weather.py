@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException, Response
 from .. import kompakt, klima_aggregat, ortsdienst, wetterdienst
 from ..db import SessionLocal
 from ..models.klima import KlimaNormale
-from ..providers import karten_gitter, klima, openmeteo, warnpolygone, warnungen
+from ..providers import blitze, karten_gitter, klima, openmeteo, warnpolygone, warnungen
 from ..schemas.envelope import wrap
 from ..zeit import jetzt, zone
 
@@ -42,6 +42,11 @@ async def _darstellung_basis(o, roh: dict | None) -> dict | None:
     return {**openmeteo.darstellung(roh, o.name, o.region, o.lat, o.lon), "nowcast": kompakt.regen_kachel(kompakt.regen_kurzfrist(roh, nowcast.wert))}
 
 
+def _darstellung_blitze(roh: dict | None) -> dict | None:
+    """Blitze zum Zeitpunkt der Anfrage zählen und beschriften (die Rohwerte sind bis zu zehn Minuten alt)."""
+    return blitze.darstellung(roh, jetzt().timestamp() * 1000) if roh is not None else None
+
+
 def _darstellung_warn(o, roh: list | None) -> list | None:
     return warnungen.darstellung(roh, o.zeitzone) if roh is not None else None
 
@@ -59,7 +64,7 @@ async def complete(ort: str) -> dict:
         **(await _darstellung_basis(o, b.wert) or {}),
         "luft": luft.wert,
         "warnungen": _darstellung_warn(o, warn.wert),
-        "blitze": blitz.wert,
+        "blitze": _darstellung_blitze(blitz.wert),
         "pollen": pollen.wert,
     })
     antwort["meta"]["bereiche"] = {
@@ -101,7 +106,7 @@ async def warnungen_ep(ort: str) -> dict:
 async def blitze_ep(ort: str) -> dict:
     """Blitze im Umkreis - zeitkritisch."""
     e = await wetterdienst.blitze(await _ort(ort))
-    return wrap(e.wert, ergebnis=e)
+    return wrap(_darstellung_blitze(e.wert), ergebnis=e)
 
 
 @router.get("/luft/{ort}")
