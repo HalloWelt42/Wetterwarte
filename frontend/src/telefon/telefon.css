@@ -658,7 +658,9 @@
 .tel .warn-zeile .wz-zeit { font-size: var(--s15); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 
 /* Sonne: Restzeit im Bogen */
-.tel .im-bogen { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+/* Restzeit im Bogen: über die ganze Breite des Felds mittig; wird es zu eng (3x1 mit großer Schrift), bricht
+   "Aufgang in" über die Zahl um, statt in den Nachbarblock zu laufen */
+.tel .im-bogen { position: absolute; left: 0; right: 0; bottom: 24px; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 5px; white-space: nowrap; }
 .tel .im-bogen small { font-size: var(--s15); color: var(--text-2); }
 .tel .im-bogen b { font-size: var(--s26); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 
