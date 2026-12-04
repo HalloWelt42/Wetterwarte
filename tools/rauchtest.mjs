@@ -5,16 +5,13 @@
 //   node tools/rauchtest.mjs --app http://localhost:6181        Probelauf des Produktionsaufbaus vor dem Ausrollen
 //   node tools/rauchtest.mjs --app http://<server>:8061         Betrieb nach dem Ausrollen (./wetter rauchtest)
 //
-// Jede Ansicht bekommt einen eigenen Chrome (kopflos, Software-WebGL): ein zweites Laden sperrt dort WebGL, dann
-// meldete die Karte einen Fehler, der keiner der App ist. Ausgang 1, sobald es einen Befund gibt.
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+// Jede Ansicht bekommt einen eigenen Chrome: ein zweites Laden sperrt dort WebGL, dann meldete die Karte einen Fehler,
+// der keiner der App ist. Chrome kommt aus dem Appkern (tools/browser.mjs).
+// Ausgang 1, sobald es einen Befund gibt.
+import { oeffneSeite } from "./browser.mjs";
 
 const argumente = Object.fromEntries(process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => a.trim().split(/\s+/)));
 const APP = (argumente.app ?? "http://localhost:6181").replace(/\/$/, "");
-const CHROME = argumente.chrome ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const RUHE_MS = Number(argumente.ruhe ?? 6000); // nach dem Laden so lange weiter beobachten (Karte, Radar, Takt)
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,29 +35,12 @@ const ANSICHTEN = [
   ["Telefon Kachelformen", `/telefon?ort=${ort}&blatt=schaukasten`, TELEFON],
 ];
 
-async function pruefe(name, pfad, ansicht, port) {
-  const profil = mkdtempSync(join(tmpdir(), "rauchtest-"));
-  const chrome = spawn(CHROME, ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio",
-    `--remote-debugging-port=${port}`, "--remote-allow-origins=*", `--user-data-dir=${profil}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+async function pruefe(name, pfad, ansicht) {
+  const seite = await oeffneSeite();
   const befunde = new Set();
   try {
-    let adresse;
-    for (let i = 0; i < 60 && !adresse; i++) {
-      try {
-        adresse = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((s) => s.type === "page")?.webSocketDebuggerUrl;
-      } catch {
-        // Chrome startet noch
-      }
-      if (!adresse) await warte(200);
-    }
-    const ws = new WebSocket(adresse);
-    await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-    let n = 0;
-    const offen = new Map();
     const anfragen = new Map();
-    ws.addEventListener("message", (e) => {
-      const m = JSON.parse(e.data);
-      if (m.id && offen.has(m.id)) { offen.get(m.id)(m.result); offen.delete(m.id); }
+    seite.beiEreignis((m) => {
       const p = m.params;
       if (m.method === "Network.requestWillBeSent") anfragen.set(p.requestId, `${p.request.method} ${p.request.url}`);
       if (m.method === "Runtime.exceptionThrown") befunde.add(`Ausnahme: ${(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text).split("\n")[0]}`);
@@ -81,7 +61,7 @@ async function pruefe(name, pfad, ansicht, port) {
         befunde.add(`Anfrage gescheitert (${p.errorText}): ${anfragen.get(p.requestId) ?? p.requestId}`);
       }
     });
-    const cdp = (method, params = {}) => new Promise((r) => { const id = ++n; offen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
+    const cdp = async (method, params = {}) => (await seite.rufe(method, params))?.result ?? {};
     await Promise.all([cdp("Page.enable"), cdp("Runtime.enable"), cdp("Log.enable"), cdp("Network.enable"), cdp("Audits.enable")]);
     await cdp("Emulation.setDeviceMetricsOverride", ansicht);
     if (ansicht.mobile) await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -97,23 +77,15 @@ async function pruefe(name, pfad, ansicht, port) {
       if (fertig.result?.value === "complete") break;
     }
     await warte(RUHE_MS);
-    ws.close();
   } finally {
-    const beendet = new Promise((r) => chrome.once("exit", r));
-    chrome.kill();
-    await Promise.race([beendet, warte(5000)]);
-    try {
-      rmSync(profil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
-    } catch {
-      // Hilfsprozesse von Chrome schreiben noch: der Ordner liegt im Zwischenordner des Systems
-    }
+    await seite.schliesse();
   }
   return [...befunde];
 }
 
 let gesamt = 0;
-for (const [i, [name, pfad, ansicht]] of ANSICHTEN.entries()) {
-  const befunde = await pruefe(name, pfad, ansicht, 9400 + i);
+for (const [name, pfad, ansicht] of ANSICHTEN) {
+  const befunde = await pruefe(name, pfad, ansicht);
   gesamt += befunde.length;
   console.log(`${befunde.length ? "FEHLER" : "ok    "} ${name}${befunde.length ? "\n  " + befunde.join("\n  ") : ""}`);
 }

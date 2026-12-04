@@ -1,62 +1,36 @@
 // README-Bild (.github/bilder/geraete.png): Desktop und Telefon der echten App in gezeichneten Geräten
-// (mockups/praesentation.html). Chrome kopflos über das DevTools-Protokoll, ohne weitere Pakete (Node 22).
+// (mockups/praesentation.html). Chrome kopflos über das DevTools-Protokoll, aus dem Appkern (tools/browser.mjs).
 //
 // Vorher: eine App mit frischer Datenbank, also nur den Demo-Orten (keine persönlichen Orte), etwa der Probelauf
-// des Produktionsaufbaus, und der Entwurfsserver (./wetter mockup). Chrome startet das Skript selbst.
+// des Produktionsaufbaus, und der Entwurfsserver (./wetter mockup).
 //
 //   node tools/readme-bild.mjs --app http://localhost:6181 --ort koeln
 //   node tools/readme-bild.mjs --nur-buehne      # nur die Präsentation neu (etwa nach neuem App-Symbol)
 //
 // Das Telefon zeigt die Lage "Leichter Regen in 30 Minuten" (Lageband, Regenkachel, Mitteilung), damit das Bild
 // die aktiven Warnungen zeigt; alle übrigen Werte sind die echten des Orts. Ton bleibt aus.
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { oeffneSeite } from "./browser.mjs";
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argumente = Object.fromEntries(process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => a.trim().split(/\s+/)));
 const APP = argumente.app ?? "http://localhost:6181";
 const ENTWURF = argumente.entwurf ?? "http://localhost:6159";
 const ORT = argumente.ort ?? "koeln";
-const CHROME = argumente.chrome ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const PORT = 9350;
 const NUR_BUEHNE = "nur-buehne" in argumente;
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
-const profil = mkdtempSync(join(tmpdir(), "readme-bild-"));
-// Software-WebGL (SwiftShader), damit Karten auch kopflos gezeichnet werden
-const chrome = spawn(CHROME, ["--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio", "--hide-scrollbars", `--remote-debugging-port=${PORT}`,
-  "--remote-allow-origins=*", `--user-data-dir=${profil}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
-
-async function verbinden() {
-  for (let i = 0; i < 50; i++) {
-    try {
-      const seiten = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-      const seite = seiten.find((s) => s.type === "page");
-      if (seite) return seite.webSocketDebuggerUrl;
-    } catch {
-      // Chrome startet noch
-    }
-    await warte(200);
-  }
-  throw new Error("Chrome antwortet nicht");
-}
-
-const ws = new WebSocket(await verbinden());
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-let n = 0;
-const offen = new Map();
+// Chrome aus dem Appkern (tools/browser.mjs): endet mit dem Lauf, nichts bleibt liegen
+const seite = await oeffneSeite();
 const warnungen = new Set();
-ws.addEventListener("message", (e) => {
-  const m = JSON.parse(e.data);
-  if (m.id && offen.has(m.id)) { offen.get(m.id)(m.result); offen.delete(m.id); }
+seite.beiEreignis((m) => {
   // Warnungen der Seite mit ausgeben (etwa eine Karte, die nicht angelegt werden konnte)
   if (m.method === "Runtime.consoleAPICalled" && ["warning", "error"].includes(m.params.type)) warnungen.add(m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").slice(0, 200));
   if (m.method === "Runtime.exceptionThrown") warnungen.add(String(m.params.exceptionDetails.exception?.description ?? "").slice(0, 200));
 });
-const cdp = (method, params = {}) => new Promise((r) => { const id = ++n; offen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
+const cdp = async (method, params = {}) => (await seite.rufe(method, params))?.result ?? {};
 const auswerten = async (ausdruck) => (await cdp("Runtime.evaluate", { expression: ausdruck, awaitPromise: true, returnByValue: true })).result?.value;
 
 async function aufnehmen(datei, clip) {
@@ -147,7 +121,4 @@ await laden(`${ENTWURF}/mockups/praesentation.html?${p}`, 2500);
 await aufnehmen(join(WURZEL, ".github/bilder/geraete.png"), { x: 0, y: 0, width: 2400, height: 1400 });
 
 if (warnungen.size) console.log("Warnungen der Seiten:\n  " + [...warnungen].join("\n  "));
-ws.close();
-chrome.kill();
-await warte(300);
-rmSync(profil, { recursive: true, force: true });
+await seite.schliesse();
