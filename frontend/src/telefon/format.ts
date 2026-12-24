@@ -1,4 +1,5 @@
 // Zahlen und Begriffe für die Telefonansicht: deutsches Komma, kurze Texte.
+export { beaufort, richtung, richtungLang, windWort } from "../kern/wind";
 
 export function zahl(v: number, stellen = 0): string {
   return v.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen, useGrouping: false });
@@ -6,33 +7,6 @@ export function zahl(v: number, stellen = 0): string {
 
 export function grad(v: number): string {
   return `${Math.round(v)}°`;
-}
-
-const RICHTUNGEN = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
-const RICHTUNGEN_LANG = ["Nord", "Nordost", "Ost", "Südost", "Süd", "Südwest", "West", "Nordwest"];
-
-/** Himmelsrichtung, aus der der Wind kommt (kurz). */
-export function richtung(gradzahl: number): string {
-  return RICHTUNGEN[Math.round(gradzahl / 45) % 8];
-}
-
-export function richtungLang(gradzahl: number): string {
-  return RICHTUNGEN_LANG[Math.round(gradzahl / 45) % 8];
-}
-
-const BEAUFORT = [1, 5, 11, 19, 28, 38, 49, 61, 74, 88, 102, 117];
-const BEAUFORT_TEXT = [
-  "Windstill", "Leiser Zug", "Leichte Brise", "Schwache Brise", "Mäßige Brise", "Frische Brise",
-  "Starker Wind", "Steifer Wind", "Stürmischer Wind", "Sturm", "Schwerer Sturm", "Orkanartiger Sturm", "Orkan",
-];
-
-export function beaufort(kmh: number): number {
-  const i = BEAUFORT.findIndex((g) => kmh < g);
-  return i === -1 ? 12 : i;
-}
-
-export function windWort(kmh: number): string {
-  return BEAUFORT_TEXT[beaufort(kmh)];
 }
 
 export function uvWort(uv: number): string {

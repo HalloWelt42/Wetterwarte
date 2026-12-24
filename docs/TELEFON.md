@@ -84,7 +84,7 @@ vom Backend gelesen (`backend/src/wetterwarte/gemeinsam.py`):
 | `stunden` | Wetter | 2x1, 3x1, 3x2, 3x3 | 4, 6, 12 oder 24 Stunden; ab 3x2 als Verlauf mit Regensäulen, 3x3 mit Wind. |
 | `tage` | Wetter | 1x1, 1x3, 2x2, 3x2, 3x3 | morgen, 5 schmal, 4, 5 mit Band, 7 mit Band und Regen. |
 | `regen` | Wetter | 1x1, 2x1, 3x1 | Kurzfrist 2 h: "trocken bis", "Regen in", Säulen. |
-| `wind` | Wetter | 1x1, 2x1, 2x2 | Windrose, Wert, Böen, Richtung, Stärke in Worten. |
+| `wind` | Wetter | 1x1, 2x1, 2x2 | Kompass, Windsack oder Baum (Einstellung `ansicht`), jeweils mit Wert, Böen und Richtung oder Windstärke. Gezeichnet in `src/zeichnung/wind.ts`, dieselbe Zeichnung wie am Desktop. |
 | `uv` | Gesundheit | 1x1, 2x1, 3x1, 2x2 | Bogen mit Wert und Wort, Tageskurve mit Höchstwert. |
 | `luft` | Gesundheit | 1x1, 2x1, 2x2, 3x1, 3x2 | Index als Ring, Schadstoffe als Balken. |
 | `pollen` | Gesundheit | 1x1, 2x1, 2x2, 1x3, 3x2, 3x3 | Gewählte Allergien zuerst, Stufenpunkte, ab 3x2 heute und morgen. |
@@ -126,7 +126,9 @@ frontend/
   index.html            Desktop-Einstieg (mit Weiche für Telefone)
   telefon.html          Telefon-Einstieg, eigenes Bündel (kein gridstack, MapLibre nur im Karten-Reiter)
   src/kern/             gemeinsam: api, datenquelle, orte, fassung, uhr, zeit, mond, kennung,
-                        gemeinsam (Katalog, Wettercodes), wetterbild, icons, speicher, begriffe
+                        gemeinsam (Katalog, Wettercodes), wetterbild, icons, speicher, begriffe, wind
+  src/zeichnung/        Zeichnungen aus Werten für Telefon und Desktop: farben, svg (Werkzeug), himmel, wind,
+                        Zeichnung.svelte (Anzeige, hält unsichtbare Bewegung an)
   src/telefon/
     Telefon.svelte      Wurzel: Seiten, Reiterleiste, Blätter, data-stufe und data-modus
     Seite.svelte        Kachelseite (Kopf, Warnband, Raster), wischt zur Nachbarseite

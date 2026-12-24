@@ -1,12 +1,15 @@
 <script lang="ts">
-  // Blatt Wind: große Windrose mit Wert, Böen und Richtung in Worten, Stärke nach Beaufort, Verlauf
+  // Blatt Wind: die gewählte Windansicht als Bild mit Wert, Böen und Richtung in Worten, Stärke nach Beaufort, Verlauf
   // der nächsten 24 Stunden (Wind und Böen) und die Höchstwerte der nächsten Tage.
   import type { KachelProps } from "../kachelprops";
+  import { einstellung } from "../../kern/gemeinsam";
   import { stunde } from "../../kern/zeit";
   import { beaufort, richtungLang, windWort, zahl } from "../format";
   import { kommende } from "../rechnen";
   import Linie from "../mikro/Linie.svelte";
-  import Windrose from "../mikro/Windrose.svelte";
+  import { zeichneWind, type Windansicht } from "../../zeichnung/wind";
+  import Zeichnung from "../../zeichnung/Zeichnung.svelte";
+  import { zeichenmodus } from "../zeichenmodus";
   import Achse from "./bausteine/Achse.svelte";
   import Begriffe from "./bausteine/Begriffe.svelte";
   import Hinweis from "./bausteine/Hinweis.svelte";
@@ -16,8 +19,10 @@
   import { erklaerung } from "./erklaerungen";
   import { beaufortZeichen } from "./worte";
 
-  let { daten, zone }: KachelProps = $props();
+  let { kachel, daten, zone }: KachelProps = $props();
 
+  const modus = zeichenmodus();
+  const bild = $derived(einstellung<Windansicht>("wind", kachel.conf, "ansicht"));
   const j = $derived(daten.jetzt);
   const boeenHeute = $derived(daten.tage[0]?.boeen_max ?? null);
   let ansicht = $state<"24" | "tage">("24");
@@ -46,7 +51,7 @@
 {:else}
   <div class="abschnitt">
     <div class="held">
-      <div class="held-bild rose"><Windrose grad={j.wind_grad} /></div>
+      <div class="held-bild bild"><Zeichnung svg={zeichneWind(bild, { wind: j.wind, boeen: j.boeen, grad: j.wind_grad }, "bild", modus())} /></div>
       <div class="held-text">
         <div class="riesen-zahl">{zahl(j.wind)}<small>km/h</small></div>
         <div class="held-satz">aus {richtungLang(j.wind_grad)}</div>
@@ -119,7 +124,7 @@
 {/if}
 
 <style>
-  .rose {
+  .bild {
     width: 150px;
     height: 150px;
   }

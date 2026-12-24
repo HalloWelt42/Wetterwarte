@@ -16,6 +16,7 @@ export interface Feld {
 
 import type { Component } from "svelte";
 import type { BereichName } from "../ortdaten.svelte";
+import { telefonKatalog } from "../../kern/gemeinsam";
 import Aktuell from "./typen/Aktuell.svelte";
 import Barometer from "./typen/Barometer.svelte";
 import Blitze from "./typen/Blitze.svelte";
@@ -74,6 +75,11 @@ const POLLEN_ARTEN = [
   { wert: "Ambrosia", label: "Ambrosia" },
 ];
 
+// Dieselben Windansichten wie am Telefon; bei "auswahl" gilt die letzte Möglichkeit als Vorgabe.
+const WINDANSICHTEN = (telefonKatalog.typen.wind.einstellungen.find((e) => e.schluessel === "ansicht")?.optionen ?? [])
+  .map((o) => ({ wert: o.wert, label: o.titel }))
+  .reverse();
+
 const SCHADSTOFFE = [
   { wert: "pm2_5", label: "PM2,5" },
   { wert: "pm10", label: "PM10" },
@@ -105,7 +111,10 @@ export const registry: Record<string, KachelDef> = {
   karte: { typ: "karte", komponente: Karte, hilfe: "karte", bereiche: [], titel: "Karte", icon: "fa-map-location-dot", w: 4, h: 4, familie: "Karte", unter: "Live-Blitze" },
   nowcast: { typ: "nowcast", komponente: Nowcast, hilfe: "diagramme", bereiche: ["basis"], titel: "Regen-Nowcast", icon: "fa-cloud-showers-heavy", w: 4, h: 2, familie: "Karte", unter: "ORT" },
   blitze: { typ: "blitze", komponente: Blitze, hilfe: "kacheln", bereiche: ["blitze"], titel: "Blitze", icon: "fa-bolt", w: 4, h: 2, familie: "Karte", unter: "Umkreis 130 km" },
-  wind: { typ: "wind", komponente: Wind, hilfe: "kacheln", bereiche: ["basis"], titel: "Wind", icon: "fa-wind", w: 4, h: 2, familie: "Detail" },
+  wind: {
+    typ: "wind", komponente: Wind, hilfe: "kacheln", bereiche: ["basis"], titel: "Wind", icon: "fa-wind", w: 4, h: 2, familie: "Detail",
+    einstellungen: [{ art: "auswahl", schluessel: "ansicht", label: "Ansicht", optionen: WINDANSICHTEN }],
+  },
   sonne: { typ: "sonne", komponente: Sonne, hilfe: "zeit", bereiche: ["basis"], titel: "Sonne", icon: "fa-sun", w: 4, h: 3, familie: "Umwelt" },
   mond: { typ: "mond", komponente: Mond, hilfe: "zeit", bereiche: [], titel: "Mond", icon: "fa-moon", w: 4, h: 2, familie: "Umwelt" },
   luftqualitaet: {

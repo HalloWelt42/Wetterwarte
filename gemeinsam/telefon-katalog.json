@@ -167,13 +167,34 @@
       "titel": "Wind",
       "familie": "himmel",
       "symbol": "fa-wind",
-      "beschreibung": "Stärke, Böen und Richtung als Windrose",
+      "beschreibung": "Stärke, Böen und Richtung als Kompass, Windsack oder Baum",
       "groessen": [
         "1x1",
         "2x1",
         "2x2"
       ],
-      "einstellungen": [],
+      "einstellungen": [
+        {
+          "schluessel": "ansicht",
+          "titel": "Ansicht",
+          "art": "auswahl",
+          "standard": "kompass",
+          "optionen": [
+            {
+              "wert": "kompass",
+              "titel": "Kompass"
+            },
+            {
+              "wert": "windsack",
+              "titel": "Windsack"
+            },
+            {
+              "wert": "baum",
+              "titel": "Baum"
+            }
+          ]
+        }
+      ],
       "seiten": [
         "wetter"
       ]
