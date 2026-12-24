@@ -1,5 +1,5 @@
 // Gemeinsamer, reaktiver Karten-Einstellungs-Store: Basiskarte, Orientierungs-Ebene,
-// Overlays und Simulation. Grosse Karte UND Mini-Karte lesen daraus, damit die
+// Overlays und Simulation. Große Karte und Mini-Karte lesen daraus, damit die
 // Mini-Karte auf dem Dashboard denselben Einstellungen folgt wie die grosse Ansicht.
 // Wird in localStorage gemerkt.
 import { lies, schreib } from "../kern/speicher";
@@ -7,7 +7,8 @@ import { lies, schreib } from "../kern/speicher";
 const OVERLAYS_STANDARD: Record<string, boolean> = {
   blitze: true,
   warnungen: false,
-  radar: false,
+  radar: true,
+  wolken: true,
   wind: false,
   temperatur: false,
 };
@@ -23,6 +24,7 @@ export const karteEinst = $state<{
   simulation: boolean;
   blitzeLimit: number;
   radarModus: "animation" | "live";
+  rueckblick: number; // Stunden
 }>({
   basis: lies("karte.basis", "hell"),
   orientierung: lies("karte.orientierung", false),
@@ -31,6 +33,7 @@ export const karteEinst = $state<{
   blitzeLimit: lies("karte.blitzeLimit", 20000),
   // Radar: "animation" spielt die Zeitleiste ab, "live" zeigt nur den aktuellen Stand.
   radarModus: lies("karte.radarModus", "animation"),
+  rueckblick: lies("karte.rueckblick", 3),
 });
 
 // Aenderungen dauerhaft merken (App-weiter Wurzel-Effekt).
@@ -41,6 +44,7 @@ $effect.root(() => {
   $effect(() => schreib("karte.simulation", karteEinst.simulation));
   $effect(() => schreib("karte.blitzeLimit", karteEinst.blitzeLimit));
   $effect(() => schreib("karte.radarModus", karteEinst.radarModus));
+  $effect(() => schreib("karte.rueckblick", karteEinst.rueckblick));
 });
 
 // Provider-Zuordnung der Basiskarten (fuer beide Karten gleich).

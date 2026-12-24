@@ -1,14 +1,21 @@
 <script lang="ts">
+  // Temperatur der nächsten 24 Stunden; unter dem Zeiger steht der Wert der Stunde.
   import type { OrtDaten } from "../../ortdaten.svelte";
-  import LinienChart from "../../LinienChart.svelte";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { temperaturverlauf } from "../../../kern/kachelwerte";
+  import { stelleBei, zeichneVerlauf } from "../../../zeichnung/verlauf";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { daten }: { daten: OrtDaten } = $props();
 
-  const stundenListe = $derived(daten.basis!.stunden);
+  const VORAUS_H = 24;
 
-  // Temperaturverlauf 24h als wiederverwendbarer LinienChart.
-  const verlaufPunkte = $derived(stundenListe.slice(0, 24).map((s) => ({ label: s.zeit, wert: s.temp })));
+  const werte = $derived(temperaturverlauf(daten.kompakt!, VORAUS_H));
+  let marke = $state<number | null>(null);
 </script>
 
-<LinienChart punkte={verlaufPunkte} farbe="#f59e0b" einheit="&deg;" jetztIndex={0} />
+<Zeichenflaeche
+  ab={[420, 160]}
+  zeichne={(b, h, modus) => zeichneVerlauf(werte, b, h, modus, marke)}
+  beiStelle={(anteil, b) => (marke = anteil === null ? null : stelleBei(anteil, b, werte.reihe.length))}
+/>

@@ -72,6 +72,9 @@ def punkt_index(lat: float, lon: float) -> int:
 
 # Anzahl gemessener Vergangenheits-Frames (RY, 5-min-Schritte).
 RY_ANZAHL = 10
+# Weiter zurück genügt ein Bild je Wolkenbild des Satelliten (10-Minuten-Schritte, providers/wolken.py).
+RY_RUECKBLICK = timedelta(hours=3)
+RY_RUECKBLICK_SCHRITT_MIN = 10
 
 # Farbskala Regenrate (mm/h) -> RGBA. Untergrenze je Stufe.
 _STOPS = [
@@ -233,6 +236,35 @@ async def _hole(client: httpx.AsyncClient, url: str) -> bytes:
     return r.content
 
 
+def ry_auswahl(zeiten: list[str]) -> list[str]:
+    """Welche gemessenen Bilder gebraucht werden (Zeitstempel 'YYMMDDHHMM'): die letzten in 5-Minuten-Schritten, davor
+    alle 10 Minuten bis drei Stunden zurück."""
+    alle = sorted(zeiten)
+    if not alle:
+        return []
+    ab = _ts(alle[-1]) - RY_RUECKBLICK
+    davor = [z for z in alle[:-RY_ANZAHL] if _ts(z) >= ab and int(z[-2:]) % RY_RUECKBLICK_SCHRITT_MIN == 0]
+    return davor + alle[-RY_ANZAHL:]
+
+
+async def halte_rueckblick() -> None:
+    """Gemessene Bilder der letzten drei Stunden bereithalten, auch wenn gerade niemand die Karte ansieht."""
+    async with _lock, httpx.AsyncClient() as client:
+        await _ry_frames(client)
+        _raeume_auf()
+
+
+def _raeume_auf() -> None:
+    """Karenz: Bilder nicht sofort entsorgen, sobald ein neues Archiv kommt - sonst laufen kurz noch referenzierte
+    Kennungen (zweite Karte, Auffrisch-Fenster) ins Leere. Vorhersage 15 Minuten, gemessen der Rückblick und etwas."""
+    jetzt = datetime.now(timezone.utc)
+    fristen = {"rv": timedelta(minutes=15), "ry": RY_RUECKBLICK + timedelta(minutes=30)}
+    for fid in list(_cache):
+        art, zeit = fid.split("-")[:2]
+        if _ts(zeit) < jetzt - fristen[art]:
+            _cache.pop(fid, None)
+
+
 async def _ry_frames(client: httpx.AsyncClient) -> list[dict]:
     """Die letzten RY-Frames (gemessen) holen, dekodieren, rendern - mit Cache je Zeit."""
     basis = f"{settings.dwd_radar_base}/radolan/ry/"
@@ -241,9 +273,8 @@ async def _ry_frames(client: httpx.AsyncClient) -> list[dict]:
     for kompakt, endung in re.findall(r"raa01-ry_10000-(\d{10})-dwd---bin\.(bz2|hdf5)", listing):
         if endung == "hdf5" or kompakt not in dateien:
             dateien[kompakt] = f"raa01-ry_10000-{kompakt}-dwd---bin.{endung}"
-    namen = sorted(dateien)[-RY_ANZAHL:]
     ergebnis = []
-    for kompakt in namen:
+    for kompakt in ry_auswahl(list(dateien)):
         fid = f"ry-{kompakt}"
         if fid not in _cache:
             gepackt = await _hole(client, f"{basis}{dateien[kompakt]}")
@@ -317,22 +348,7 @@ async def aktualisiere(force: bool = False) -> None:
         bezug = max((f["zeit"] for f in gemessen), default=neu[-1]["zeit"])
         for f in neu:
             f["offset"] = round((f["zeit"] - bezug).total_seconds() / 60)
-        # Karenz-Puffer: Frames NICHT sofort entsorgen, sobald ein neues Archiv kommt -
-        # sonst laufen kurz noch referenzierte IDs (zweite Karte, Auffrisch-Fenster) ins
-        # Leere. Zeitbasiert behalten: Vorhersage 15 min, gemessen 75 min.
-        jetzt2 = datetime.now(timezone.utc)
-
-        def _zu_alt(fid: str, minuten: int) -> bool:
-            try:
-                return _ts(fid.split("-")[1]) < jetzt2 - timedelta(minutes=minuten)
-            except Exception:
-                return False
-
-        for k in list(_cache.keys()):
-            if k.startswith("rv-") and _zu_alt(k, 15):
-                _cache.pop(k, None)
-            elif k.startswith("ry-") and _zu_alt(k, 75):
-                _cache.pop(k, None)
+        _raeume_auf()
         _frames = neu
         _stand = datetime.now(timezone.utc)
 

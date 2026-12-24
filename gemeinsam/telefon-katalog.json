@@ -374,11 +374,12 @@
       ]
     },
     "radar": {
-      "titel": "Regenradar",
+      "titel": "Wolkenradar",
       "familie": "unwetter",
       "symbol": "fa-satellite-dish",
-      "beschreibung": "Kartenausschnitt mit dem letzten Radarbild",
+      "beschreibung": "Wolken und Regen der letzten drei Stunden",
       "groessen": [
+        "1x1",
         "2x2",
         "3x2",
         "3x3"
@@ -392,11 +393,27 @@
       "titel": "Monatsvergleich",
       "familie": "rueckblick",
       "symbol": "fa-chart-column",
-      "beschreibung": "Laufender Monat im Vergleich zum Klimamittel",
+      "beschreibung": "Eigene Aufzeichnung gegen das Klimamittel",
       "groessen": [
+        "1x1",
         "2x1",
         "3x1",
         "3x2"
+      ],
+      "einstellungen": [],
+      "seiten": [
+        "wetter"
+      ]
+    },
+    "klimaregen": {
+      "titel": "Regen und Klima",
+      "familie": "rueckblick",
+      "symbol": "fa-glass-water",
+      "beschreibung": "Aufgezeichneter Regen gegen das übliche Maß",
+      "groessen": [
+        "1x1",
+        "2x1",
+        "3x1"
       ],
       "einstellungen": [],
       "seiten": [

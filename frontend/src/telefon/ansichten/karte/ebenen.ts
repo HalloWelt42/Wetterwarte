@@ -1,10 +1,8 @@
 // Quellen und Ebenen der Telefonkarte. Nur Typen aus MapLibre, die Bibliothek selbst lädt Karte.svelte
 // nach. Farben kommen aus den CSS-Variablen der Ansicht (leseFarben), damit der Nachtbetrieb mitzieht.
-// Reihenfolge von unten nach oben: Grundkarte, Detailkarte, Regenradar, Warnungen, Wind, Blitze.
-import type { ExpressionSpecification, GeoJSONSource, ImageSource, Map as Karte, RasterTileSource } from "maplibre-gl";
+// Reihenfolge von unten nach oben: Grundkarte, Detailkarte, Wolken und Regen, Warnungen, Wind, Blitze.
+import type { ExpressionSpecification, GeoJSONSource, Map as Karte, RasterTileSource } from "maplibre-gl";
 import type { KartenWahl } from "./wahl.svelte";
-
-export type Ecken = [[number, number], [number, number], [number, number], [number, number]];
 
 const LEER: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 
@@ -16,7 +14,6 @@ export const EBENEN_VON = {
   warnungen: ["warn-flaeche", "warn-linie"],
   wind: ["wind"],
   blitze: ["blitze"],
-  radar: ["radar"],
 } as const;
 
 export interface Farben {
@@ -85,7 +82,7 @@ function windBilder(map: Karte, f: Farben): void {
 
 const sicht = (an: boolean) => (an ? "visible" : "none");
 
-/** Alle Ebenen außer dem Regenradar anlegen (nach "load"; das Radar folgt mit dem ersten Bild). */
+/** Alle Ebenen außer Regen und Wolken anlegen; die folgen mit dem ersten Bild (src/karte/ebenen.ts). */
 export function legeEbenenAn(map: Karte, wahl: KartenWahl, f: Farben): void {
   map.addSource("detail", { type: "raster", tiles: DETAIL_KACHELN, tileSize: 256 });
   map.addLayer({ id: "detail", type: "raster", source: "detail", layout: { visibility: sicht(wahl.detail) }, paint: detailFarbe(wahl.dunkel) });
@@ -160,19 +157,4 @@ export function setzeDetail(map: Karte, an: boolean, dunkel: boolean): void {
   if (!map.getLayer("detail")) return;
   for (const [k, v] of Object.entries(detailFarbe(dunkel))) map.setPaintProperty("detail", k, v);
   zeige(map, ["detail"], an);
-}
-
-/** Regenradar als Bild-Ebene über der Detailkarte; beim ersten Bild angelegt, danach nur das Bild getauscht. */
-export function radarBild(map: Karte, url: string, ecken: Ecken, an: boolean): void {
-  const quelle = map.getSource("radar") as ImageSource | undefined;
-  if (quelle) {
-    if (JSON.stringify(quelle.coordinates) !== JSON.stringify(ecken)) quelle.setCoordinates(ecken);
-    quelle.updateImage({ url });
-    return;
-  }
-  map.addSource("radar", { type: "image", url, coordinates: ecken });
-  map.addLayer(
-    { id: "radar", type: "raster", source: "radar", layout: { visibility: sicht(an) }, paint: { "raster-opacity": 0.72, "raster-fade-duration": 0 } },
-    map.getLayer("warn-flaeche") ? "warn-flaeche" : undefined,
-  );
 }

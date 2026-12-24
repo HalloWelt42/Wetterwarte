@@ -5,9 +5,9 @@ hier wird nur ausgeliefert und gecacht. Optional wird das DB-Archiv (historische
 gemessene Frames) vorangestellt, damit der Abspieler weiter zurueckblaettern kann.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Body, HTTPException, Response
+from fastapi import APIRouter, Body, HTTPException, Query, Response
 
 from .. import radar_archiv
 from ..providers import radar
@@ -17,35 +17,36 @@ router = APIRouter(prefix="/radar", tags=["radar"])
 
 
 @router.get("/rahmen")
-async def rahmen() -> dict:
-    """Geordnete Radar-Frames (Archiv + gemessen + Vorhersage) samt Bild-Eckkoordinaten."""
+async def rahmen(stunden: int | None = Query(None, ge=1, description="Archiv höchstens so weit zurück; ohne Angabe ganz")) -> dict:
+    """Geordnete Radar-Frames (Archiv + gemessen + Vorhersage) samt Bild-Eckkoordinaten. `archiv_stunden` nennt, wie weit
+    das Archiv zurückreicht (0 = aus)."""
     try:
         await radar.aktualisiere()
     except Exception:
         pass  # bei Abruffehler den zuletzt bekannten Stand liefern
-    r = radar.rahmen()
+    r = {**radar.rahmen(), "archiv_stunden": 0}
     try:
         conf = await radar_archiv.einstellungen()
         gemessen = [f for f in r["frames"] if f["art"] == "gemessen"]
         if conf["aktiv"] and gemessen:
             bezug = max(datetime.fromisoformat(f["zeit"]) for f in gemessen)
-            fruehest = min(datetime.fromisoformat(f["zeit"]) for f in gemessen)
-            arch = await radar_archiv.frames_vor(fruehest)
-            vorher = []
-            for a in arch:
-                zt = a["zeit"]
-                vorher.append(
-                    {
-                        "id": a["id"],
-                        "zeit": zt.isoformat(),
-                        "offset": round((zt - bezug).total_seconds() / 60),
-                        "art": "gemessen",
-                    }
-                )
-            r = {**r, "frames": vorher + r["frames"]}
+            ab = bezug - timedelta(hours=stunden) if stunden else None
+            r["archiv_stunden"] = conf["stunden"]
+            r["frames"] = ergaenze(r["frames"], await radar_archiv.frames_vor(bezug, ab), bezug)
     except Exception:
         pass
     return wrap(r)
+
+
+def ergaenze(frames: list[dict], archiv: list[dict], bezug: datetime) -> list[dict]:
+    """Archivbilder einordnen, die in der Liste noch fehlen; die Liste bleibt nach der Zeit geordnet."""
+    da = {f["id"] for f in frames}
+    dazu = [
+        {"id": a["id"], "zeit": a["zeit"].isoformat(), "offset": round((a["zeit"] - bezug).total_seconds() / 60), "art": "gemessen"}
+        for a in archiv
+        if a["id"] not in da
+    ]
+    return sorted(dazu + frames, key=lambda f: f["offset"])
 
 
 @router.get("/archiv")

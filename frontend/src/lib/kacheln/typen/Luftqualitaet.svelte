@@ -1,33 +1,18 @@
 <script lang="ts">
+  // Luftqualitätsindex mit den gewählten Schadstoffen (Einstellung "schadstoffe"), gemessen an ihren Richtwerten.
   import type { OrtDaten } from "../../ortdaten.svelte";
-  import { tipp } from "../../tipp";
-  import { begriffe } from "../../../kern/begriffe";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { luftwerte } from "../../../kern/kachelwerte";
+  import { zeichneLuft } from "../../../zeichnung/luft";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { conf = {}, daten }: { conf?: Record<string, any>; daten: OrtDaten } = $props();
 
-  const schadstoffe = $derived((conf.schadstoffe as string[]) ?? ["pm2_5", "pm10", "o3", "no2"]);
-  const luft = $derived(daten.luft!);
-  const aqiVar = $derived(
-    !luft ? "var(--gut)" : luft.aqi <= 40 ? "var(--gut)" : luft.aqi <= 60 ? "var(--warn)" : "var(--gefahr)",
-  );
+  const werte = $derived(luftwerte(daten.kompakt!, conf.schadstoffe as string[] | undefined));
 </script>
 
-<div class="gauge-zeile">
-  <div class="gauge">
-    <svg class="spark" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet">
-      <path d="M8,54 A42,42 0 0 1 92,54" style="fill: none; stroke: var(--flaeche-3); stroke-width: 9; stroke-linecap: round" />
-      <path d="M8,54 A42,42 0 0 1 92,54" style="fill: none; stroke: {aqiVar}; stroke-width: 9; stroke-linecap: round" pathLength="100" stroke-dasharray="{Math.min(100, luft.aqi)} 100" />
-    </svg>
-    <span class="gwert" style="color: {aqiVar}">{luft.aqi}</span>
-  </div>
-  <div class="spalte">
-    <div class="lq-kopf"><b class="lq-stufe">{luft.label}</b> <span class="dimm klein-txt" use:tipp={begriffe.aqi}>EU-AQI</span></div>
-    <div class="lq-gitter">
-      {#if schadstoffe.includes("pm2_5")}<div class="lq-paar"><span class="lq-lab" use:tipp={begriffe.pm25}>PM2,5</span><span class="lq-wert">{luft.pm2_5}</span></div>{/if}
-      {#if schadstoffe.includes("pm10")}<div class="lq-paar"><span class="lq-lab" use:tipp={begriffe.pm10}>PM10</span><span class="lq-wert">{luft.pm10}</span></div>{/if}
-      {#if schadstoffe.includes("o3")}<div class="lq-paar"><span class="lq-lab" use:tipp={begriffe.ozon}>O&#8323;</span><span class="lq-wert">{luft.o3}</span></div>{/if}
-      {#if schadstoffe.includes("no2")}<div class="lq-paar"><span class="lq-lab" use:tipp={begriffe.no2}>NO&#8322;</span><span class="lq-wert">{luft.no2}</span></div>{/if}
-    </div>
-  </div>
-</div>
+{#if werte}
+  <Zeichenflaeche ab={[250, 122]} zeichne={(b, h, modus) => zeichneLuft(werte, b, h, modus, false)} />
+{:else}
+  <div class="kw-leer"><i class="fa-solid fa-smog"></i><div>keine Angabe</div></div>
+{/if}

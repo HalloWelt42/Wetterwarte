@@ -1,6 +1,7 @@
 // Einordnung von Messwerten in kurze Worte für die Detailblätter (nur Deutung echter Werte,
 // nie Ersatzwerte). Grenzen nach den üblichen Faustregeln.
 import { beaufort, zahl } from "../format";
+export { bewoelkungWort, feuchteWort, sichtWort, taupunktWort } from "../../kern/worte";
 
 /** Warum sich die Temperatur anders anfühlt. */
 export function gefuehltSatz(temp: number, gefuehlt: number, wind: number): string {
@@ -8,48 +9,6 @@ export function gefuehltSatz(temp: number, gefuehlt: number, wind: number): stri
   if (d <= -1) return wind >= 10 ? "Wind kühlt" : "fühlt sich kühler an";
   if (d >= 1) return "Feuchte macht es wärmer";
   return "wie gemessen";
-}
-
-export function feuchteWort(prozent: number): string {
-  if (prozent < 30) return "sehr trocken";
-  if (prozent < 45) return "trocken";
-  if (prozent < 70) return "angenehm";
-  if (prozent < 90) return "feucht";
-  return "sehr feucht";
-}
-
-/** Taupunkt in Worten. Die Schwüle-Stufen gelten erst ab 10 °C Taupunkt; darunter sagt der Abstand zur
- *  Temperatur mehr: bei 0 °C und 91 % Feuchte liegt der Taupunkt bei -1 °C, und die Luft ist nahe der
- *  Sättigung, nicht trocken. */
-export function taupunktWort(taupunkt: number, temp: number): string {
-  if (taupunkt < 10) {
-    const abstand = temp - taupunkt;
-    if (abstand < 2.5) return "Nebel möglich";
-    if (abstand > 15) return "trockene Luft";
-    return "nicht schwül";
-  }
-  if (taupunkt < 16) return "angenehm";
-  if (taupunkt < 19) return "leicht schwül";
-  if (taupunkt < 22) return "schwül";
-  return "drückend schwül";
-}
-
-// Sicht und Bewölkung mit denselben Grenzen und Worten wie die Messwert-Kachel (kacheln/messwerte.ts)
-export function sichtWort(km: number): string {
-  if (km < 1) return "Nebel";
-  if (km < 5) return "dunstig";
-  if (km < 10) return "mäßige Sicht";
-  return "gute Sicht";
-}
-
-/** Bewölkung nach Achteln (0 wolkenlos, 1 bis 2 heiter, 3 bis 5 wolkig, 6 bis 7 stark bewölkt, 8 bedeckt). */
-export function bewoelkungWort(prozent: number): string {
-  const achtel = Math.round((prozent / 100) * 8);
-  if (achtel === 0) return "wolkenlos";
-  if (achtel <= 2) return "heiter";
-  if (achtel <= 5) return "wolkig";
-  if (achtel <= 7) return "stark bewölkt";
-  return "bedeckt";
 }
 
 /** Regenstärke zu mm je Stunde. */

@@ -28,6 +28,18 @@ seine Daten selbst holt.
   Aktuell-Kachel zeigt, der Zeitraum der Vorhersage oder deine Allergien beim
   Pollenflug. Gezeigt wird nur, was die Kachel kann.
 
+## Wolkenradar
+
+Die Kachel **Wolkenradar** zeigt Wolken und Regen der letzten drei Stunden als Film
+um den gewählten Ort. Ein Klick öffnet die große Karte. Die Wolkenbilder decken
+Europa ab.
+
+## Luftqualität
+
+Die Säulen zeigen, wie nah ein Schadstoff seinem **Richtwert für die Gesundheit**
+kommt (Tagesmittel in µg/m³): Feinstaub PM2,5 15, Feinstaub PM10 45, Ozon 100,
+Stickstoffdioxid 25. Volle Säule heißt: Richtwert erreicht.
+
 ## Entfernen
 
 Das Kreuz in der Kachel entfernt sie aus dem Layout.

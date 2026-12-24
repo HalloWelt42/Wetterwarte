@@ -14,7 +14,7 @@ Langzeit-Archiv entsteht. Den Manager erreichst du links über **Aufzeichnung**.
 
 Je Ort wählst du, welche Größen mitgeschrieben werden:
 
-- **Temperatur**, **Luftfeuchte**, **Wind**, **Luftdruck**
+- **Temperatur**, **Regen**, **Luftfeuchte**, **Wind**, **Luftdruck**
 - **Luftqualität**: AQI, Feinstaub PM2,5 und PM10, Ozon, Stickstoffdioxid
 
 Jede Größe lässt sich einzeln an- und abwählen, und die Aufzeichnung eines Ortes
@@ -26,6 +26,9 @@ gesammelt wurden.
 Im Hintergrund werden die aktuellen Werte regelmäßig (etwa alle zehn Minuten)
 fortgeschrieben. Beim ersten Start wird die Temperatur der letzten Wochen einmalig
 aus dem Archiv vorbefüllt, damit sofort etwas zu sehen ist.
+
+Regen wird als Menge je Stunde geschrieben. War die Wetterwarte aus, holt sie
+fehlende Stunden der letzten drei Monate von selbst nach.
 
 ## Wozu
 

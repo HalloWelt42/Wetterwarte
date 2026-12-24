@@ -9,15 +9,11 @@ jeden Bereich in seinem eigenen Takt ab (siehe wetter.svelte.ts).
 """
 
 import asyncio
-import json
-from datetime import timedelta
 
 from fastapi import APIRouter, HTTPException, Response
 
-from .. import kompakt, klima_aggregat, ortsdienst, wetterdienst
-from ..db import SessionLocal
-from ..models.klima import KlimaNormale
-from ..providers import blitze, karten_gitter, klima, warnpolygone, warnungen
+from .. import klima_aggregat, klimavergleich, kompakt, ortsdienst, wetterdienst
+from ..providers import blitze, karten_gitter, warnpolygone, warnungen
 from ..schemas.envelope import wrap
 from ..zeit import jetzt, zone
 
@@ -142,28 +138,26 @@ async def temperatur_png_ep() -> Response:
 
 @router.get("/klima/{ort}")
 async def klima_ep(ort: str) -> dict:
-    """Klima-Normale (Monatsmittel Temperatur + Niederschlag). Wird gespeichert und
-    nur alle ~30 Tage neu aus dem Archiv berechnet."""
+    """Klima-Normale (Monatsmittel Temperatur + Niederschlag), siehe klimavergleich.normalen."""
     o = await _ort(ort)
-    async with SessionLocal() as session:
-        row = await session.get(KlimaNormale, o.slug)
-        if row is not None and (jetzt() - row.stand) < timedelta(days=30):
-            return wrap(json.loads(row.daten))
     try:
-        daten = await klima.normalen(o.lat, o.lon)
-    except Exception:
-        if row is not None:
-            return wrap(json.loads(row.daten))  # notfalls die gespeicherten (evtl. aelteren) Werte
+        daten = await klimavergleich.normalen(o)
+    except Exception as fehler:
+        raise HTTPException(status_code=502, detail="Klima-Archiv nicht erreichbar") from fehler
+    return wrap({k: v for k, v in daten.items() if k != "tage"})
+
+
+@router.get("/klimavergleich/{ort}")
+async def klimavergleich_ep(ort: str) -> dict:
+    """Eigene Aufzeichnung gegen das Klimamittel: bis zu zwölf Monate und die Tage dazu."""
+    o = await _ort(ort)
+    try:
+        ergebnis = await klimavergleich.vergleich(o)
+    except Exception as fehler:
+        raise HTTPException(status_code=502, detail="Klima-Archiv nicht erreichbar") from fehler
+    if ergebnis is None:
         raise HTTPException(status_code=502, detail="Klima-Archiv nicht erreichbar")
-    async with SessionLocal() as session:
-        gespeichert = await session.get(KlimaNormale, o.slug)
-        if gespeichert is not None:
-            gespeichert.daten = json.dumps(daten)
-            gespeichert.stand = jetzt()
-        else:
-            session.add(KlimaNormale(ort=o.slug, daten=json.dumps(daten), stand=jetzt()))
-        await session.commit()
-    return wrap(daten)
+    return wrap(ergebnis.model_dump(mode="json"))
 
 
 @router.get("/messjahre/{ort}")

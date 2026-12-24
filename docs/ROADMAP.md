@@ -91,7 +91,7 @@ bzw. `frontend/src/`.
 - **PWA-Kopf** - `theme-color` fest weiß auch im dunklen Thema, im Manifest fehlen `id`, `scope`,
   `lang`, keine Sicherheitsbereiche, `100vh` statt `100dvh`. Wird mit der Telefonansicht gelöst.
 - **Umlaute in UI-Texten** - "ausser" (`KachelEinstellungen.svelte:130`), "waehlen"
-  (`Layouts.svelte:82-83`), "Grosse Karte oeffnen" (`MiniKarte.svelte:304`).
+  (`Layouts.svelte:82-83`).
 - **Kleinkram** - `svelte-check` meldet einen Fehler (`HilfeLink.svelte`: `children` als Funktion statt
   Snippet), Untertitel "48 Stunden" bei höchstens 18, Nowcast-Text "3 Stunden" bei 90 Minuten Achse,
   Breakpoint 720 neben 768, tote Mockup-CSS in `app.css`, `/health` doppelt abgefragt, LAN-Adressen als
@@ -135,6 +135,11 @@ bzw. `frontend/src/`.
   Werten, dieselben für Telefon und Desktop (`src/zeichnung/`, Werte aus `kern/szene.ts`). Die Desktop-Kacheln lesen
   dafür die Antwort `/wetter/kompakt`, je Kachel zählt der Zustand ihres Teils (`kompakt/warnungen`). Lagesatz über
   den Kacheln, kleinere Ecken und Fugen.
+- 0.57.0: Stufe 2 bis 4 des Umbaus: Wolkenradar (EUMETSAT, `/wolken/...`) auf beiden Karten und als Kachel, gemeinsame
+  Zeitleiste mit dem Regenradar und Rückblick aus dem Archiv. Alle übrigen Kacheln sind Zeichnungen, neue
+  Desktop-Kacheln Messwert, Wolkenradar und Klimavergleich, neue Telefonkachel Regen und Klima. `/wetter/klimavergleich`
+  stellt Aufzeichnung und Klimamittel derselben Tage gegenüber. Regen wird als Stundenmenge aufgezeichnet und nach
+  Lücken bis 92 Tage zurück nachgeholt; Migration 0005 schaltet ihn dort ein, wo Temperatur aufgezeichnet wird.
 
 ## Reihenfolge (offen)
 

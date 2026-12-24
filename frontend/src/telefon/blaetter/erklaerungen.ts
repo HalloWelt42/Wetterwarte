@@ -72,6 +72,6 @@ export const erklaerung = {
 export function klimamittel(von: number, bis: number): Begriff {
   return {
     titel: `Klimamittel ${von} bis ${bis}`,
-    text: `Der Durchschnitt der Jahre ${von} bis ${bis} für denselben Monat. Plus heißt wärmer als dieser Durchschnitt, Minus kühler.`,
+    text: `Der Durchschnitt der Jahre ${von} bis ${bis} für genau die Tage, die hier aufgezeichnet sind. Plus heißt wärmer als dieser Durchschnitt, Minus kälter. Im grauen Band liegen acht von zehn Tagen.`,
   };
 }

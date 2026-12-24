@@ -6,25 +6,12 @@ from sqlmodel import select
 
 from .. import ortsdienst, recorder
 from ..db import SessionLocal
+from ..messgroessen import MESSGROESSEN
 from ..models.aufzeichnung import AufzeichnungOrt
 from ..models.messwert import Messwert
 from ..schemas.envelope import wrap
 
 router = APIRouter(prefix="/aufzeichnung", tags=["aufzeichnung"])
-
-STANDARD_VARS = ["temperatur", "feuchte", "wind", "druck", "aqi", "pm2_5", "pm10", "o3", "no2"]
-LABELS = {
-    "temperatur": "Temperatur",
-    "feuchte": "Feuchte",
-    "wind": "Wind",
-    "druck": "Druck",
-    "aqi": "Luftgüte (AQI)",
-    "pm2_5": "PM2,5",
-    "pm10": "PM10",
-    "o3": "Ozon",
-    "no2": "NO₂",
-}
-
 
 @router.get("")
 async def liste() -> dict:
@@ -37,7 +24,7 @@ async def liste() -> dict:
     eintraege = []
     for o in orte:
         r = rows.get(o.slug)
-        variablen = [v.strip() for v in r.variablen.split(",") if v.strip()] if r else list(STANDARD_VARS)
+        variablen = [v.strip() for v in r.variablen.split(",") if v.strip()] if r else list(MESSGROESSEN)
         eintraege.append(
             {
                 "ort": o.slug,
@@ -51,7 +38,7 @@ async def liste() -> dict:
     return wrap(
         {
             "orte": eintraege,
-            "verfuegbar": [{"wert": v, "label": LABELS[v]} for v in STANDARD_VARS],
+            "verfuegbar": [{"wert": name, "label": g.kurz} for name, g in MESSGROESSEN.items()],
             "takt": {
                 "intervall_min": await recorder.intervall_min(),
                 "min": recorder.MIN_INTERVALL_MIN,
@@ -80,7 +67,7 @@ async def setze(ort: str, koerper: dict = Body(...)) -> dict:
             r = AufzeichnungOrt(ort=ort)
             session.add(r)
         if variablen is not None:
-            r.variablen = ",".join(v for v in variablen if v in STANDARD_VARS)
+            r.variablen = ",".join(v for v in variablen if v in MESSGROESSEN)
         if aktiv is not None:
             r.aktiv = bool(aktiv)
         await session.commit()

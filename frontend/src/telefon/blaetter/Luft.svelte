@@ -2,6 +2,7 @@
   // Blatt Luft: Luftqualitätsindex groß im Ring mit Stufe, alle Schadstoffe mit Balken zum
   // Richtwert für die Gesundheit, die Stufen des Index und die Fachbegriffe.
   import type { KachelProps } from "../kachelprops";
+  import { SCHADSTOFFE } from "../../kern/schadstoffe";
   import { luftVar, zahl } from "../format";
   import Ring from "../mikro/Ring.svelte";
   import Begriffe from "./bausteine/Begriffe.svelte";
@@ -20,12 +21,11 @@
     { bis: 100, text: "81 bis 100 · sehr schlecht", rat: "Alle draußen ruhiger" },
     { bis: Infinity, text: "über 100 · extrem schlecht", rat: "Möglichst drinnen bleiben" },
   ];
-  // Richtwerte für die Gesundheit als Tagesmittel in µg/m³, mit Formel und Herkunft
-  const STOFFE: Record<string, { richtwert: number; formel: [string, string]; herkunft: string }> = {
-    no2: { richtwert: 25, formel: ["NO", "2"], herkunft: "vor allem aus dem Verkehr" },
-    o3: { richtwert: 100, formel: ["O", "3"], herkunft: "entsteht bei Sonne aus Abgasen" },
-    pm2_5: { richtwert: 15, formel: ["PM", "2,5"], herkunft: "sehr feine Teilchen" },
-    pm10: { richtwert: 45, formel: ["PM", "10"], herkunft: "gröbere Teilchen" },
+  const STOFFE: Record<string, { formel: [string, string]; herkunft: string }> = {
+    no2: { formel: ["NO", "2"], herkunft: "vor allem aus dem Verkehr" },
+    o3: { formel: ["O", "3"], herkunft: "entsteht bei Sonne aus Abgasen" },
+    pm2_5: { formel: ["PM", "2,5"], herkunft: "sehr feine Teilchen" },
+    pm10: { formel: ["PM", "10"], herkunft: "gröbere Teilchen" },
   };
 
   const luft = $derived(daten.luft);
@@ -69,11 +69,12 @@
       <div class="zeilen">
         {#each luft.schadstoffe as s (s.schluessel)}
           {@const stoff = STOFFE[s.schluessel]}
-          {@const anteil = stoff ? s.wert / stoff.richtwert : 0}
+          {@const richtwert = SCHADSTOFFE[s.schluessel]?.richtwert ?? 0}
+          {@const anteil = richtwert ? s.wert / richtwert : 0}
           <div class="zeile schad">
             <div class="schad-kopf">
               <b>{s.titel}</b>
-              <span>{zahl(s.wert)} <small>{stoff ? `von ${stoff.richtwert} ${s.einheit}` : s.einheit}</small></span>
+              <span>{zahl(s.wert)} <small>{stoff ? `von ${richtwert} ${s.einheit}` : s.einheit}</small></span>
             </div>
             {#if stoff}
               <div class="bz-bahn"><span style="width: {Math.min(100, anteil * 100)}%; background: var({balkenFarbe(anteil)})"></span></div>

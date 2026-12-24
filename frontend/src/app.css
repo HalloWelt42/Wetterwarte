@@ -638,86 +638,6 @@ textarea {
   color: var(--text-3);
 }
 
-/* Klima-Diagramm-Kachel */
-.klima-kopf {
-  margin-bottom: var(--a1);
-}
-.klima-svg {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  overflow: visible;
-}
-
-/* Jahresmesswerte-Kachel */
-.jm-kopf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--a2);
-  margin-bottom: var(--a1);
-}
-.jm-titel {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.jm-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--a1);
-  flex-shrink: 0;
-}
-.jm-pfeil {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--rand);
-  border-radius: var(--r1);
-  background: var(--flaeche-2);
-  color: var(--text-2);
-  cursor: pointer;
-  font-size: 0.72rem;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.jm-pfeil:hover:not(:disabled) {
-  background: var(--akzent-weich);
-  border-color: var(--akzent);
-  color: var(--akzent);
-}
-.jm-pfeil:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.jm-jahr {
-  font-weight: 600;
-  font-size: 0.95rem;
-  min-width: 3ch;
-  text-align: center;
-}
-.jm-badge {
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: var(--akzent-weich);
-  color: var(--akzent);
-}
-.jm-svg {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  overflow: visible;
-}
-.jm-svg rect[role="presentation"] {
-  cursor: crosshair;
-}
-
 /* Uhr-Kachel */
 .uhr-digital,
 .uhr-gross {
@@ -1236,300 +1156,9 @@ textarea {
   flex: none;
 }
 
-/* ============================================================ Gauges / Kompass / Charts */
-.gauge-zeile {
-  display: flex;
-  align-items: center;
-  gap: var(--a3);
-  flex: 1;
-}
-.gauge {
-  width: 96px;
-  height: 60px;
-  flex: none;
-  position: relative;
-}
-.gauge .gwert {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  text-align: center;
-  font-size: 1.3rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.spark {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+/* ============================================================ Erklärungen und Tendenz */
 
-
-/* Blitze-Liste */
-.blitz-zahl {
-  font-size: 2rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.blitz-liste {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: var(--a2);
-  font-size: 0.8rem;
-}
-.blitz-liste .bz {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Pollen (DWD-Gefahrenindex) */
-.pollen-kopf {
-  text-align: center;
-  margin-bottom: var(--a2);
-}
-.pollen-region {
-  font-size: 0.78rem;
-  color: var(--text-2);
-}
-.pollen-tabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: var(--a2);
-  background: var(--flaeche-3);
-  border-radius: var(--r1);
-  padding: 3px;
-}
-.pollen-tab {
-  flex: 1;
-  padding: 5px 8px;
-  border: none;
-  background: transparent;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 0.8rem;
-  cursor: pointer;
-  border-radius: calc(var(--r1) - 2px);
-  transition: background var(--schnell), color var(--schnell);
-}
-.pollen-tab:hover {
-  background: var(--flaeche-2);
-  color: var(--text);
-}
-.pollen-tab.aktiv {
-  background: var(--flaeche);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: var(--schatten-1);
-}
-.pollen-liste {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 1;
-  overflow-y: auto;
-}
-.pollen-zeile {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--a2);
-  padding: 5px 8px;
-  background: var(--flaeche-2);
-  border-radius: var(--r1);
-  min-height: 30px;
-}
-.pollen-zeile.hat-last {
-  background: var(--warn-weich);
-}
-.pollen-zeile.viel-last {
-  background: var(--gefahr-weich);
-}
-.pollen-zeile.allergie {
-  background: var(--gefahr-weich);
-}
-.allergie-punkt {
-  font-size: 0.55rem;
-  margin-left: 3px;
-}
-.pollen-info {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 84px;
-}
-.pollen-emoji {
-  font-size: 0.95rem;
-  width: 20px;
-  text-align: center;
-}
-.pollen-name {
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.pollen-pegel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  max-width: 168px;
-}
-.pegel-bahn {
-  flex: 1;
-  height: 6px;
-  background: var(--flaeche-3);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.pegel-fuell {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  transition: width var(--schnell);
-}
-.pegel-label {
-  font-size: 0.72rem;
-  min-width: 46px;
-  text-align: right;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.pollen-stand {
-  margin-top: var(--a2);
-  font-size: 0.66rem;
-  color: var(--text-3);
-  text-align: center;
-}
-
-/* Sonne & Mond */
-.sm-bogen-wrap {
-  position: relative;
-  width: 118px;
-  height: 118px;
-  margin: 0 auto var(--a1);
-  flex-shrink: 0;
-  overflow: visible;
-}
-.sm-bogen {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-/* Weicher, ruhiger Strahlenkranz um die Tagsonne (kein Pulsieren). */
-.sm-strahlen {
-  opacity: 0.6;
-}
-.sm-mitte {
-  position: absolute;
-  top: 54%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-}
-.sm-jetzt {
-  font-size: 0.7rem;
-  color: var(--text-3);
-}
-.sm-zeit {
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.sm-auf-unter {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  font-variant-numeric: tabular-nums;
-}
-.sm-auf-unter > span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.sm-auf-unter .rechts {
-  text-align: right;
-  align-items: flex-end;
-}
-.sm-lab {
-  font-size: 0.68rem;
-  color: var(--text-3);
-}
-/* Mond (eigene Kachel, grosses Emoji) */
-.mond-haupt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--a5);
-  flex: 1;
-}
-.mond-gross {
-  font-size: 3.4rem;
-  line-height: 1;
-  filter: drop-shadow(0 0 10px rgba(255, 250, 200, 0.35));
-}
-.mond-werte {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-.mond-prozent {
-  font-size: 1.7rem;
-  font-weight: 600;
-}
-.mond-daten {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--a2);
-  margin-top: var(--a2);
-  padding-top: var(--a2);
-  border-top: 1px solid var(--rand);
-  font-size: 0.74rem;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-.mond-datum {
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-2);
-  margin-bottom: var(--a1);
-}
-
-/* Luftqualitaet: dynamische Werte fett und dunkel hervorgehoben */
-.lq-kopf {
-  margin-bottom: var(--a2);
-}
-.lq-stufe {
-  font-size: 0.95rem;
-}
-.lq-gitter {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px var(--a4);
-}
-.lq-paar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--a2);
-}
-.lq-lab {
-  font-size: 0.74rem;
-  color: var(--text-3);
-}
-.lq-wert {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hover-Erklaerungen fuer Fachbegriffe */
+/* Hover-Erklärungen für Fachbegriffe */
 .hat-tipp {
   cursor: help;
   text-decoration: underline dotted var(--rand-stark);
@@ -1663,17 +1292,6 @@ textarea {
 }
 
 /* Barometer-Tendenz */
-.baro-wert {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--a2);
-}
-.baro-wert .zahl {
-  font-size: 1.8rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .tendenz {
   white-space: nowrap;
   display: inline-flex;
@@ -1825,7 +1443,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: var(--a2);
-  width: min(560px, calc(100% - 2 * var(--a4)));
+  width: min(760px, calc(100% - 2 * var(--a4)));
   padding: 7px 12px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--flaeche) 88%, transparent);
@@ -1879,7 +1497,21 @@ textarea {
   justify-content: center;
   font-size: 0.8rem;
 }
-.radar-play:hover {
+.radar-play:disabled {
+  background: var(--flaeche-3);
+  color: var(--text-3);
+  cursor: default;
+}
+.radar-rueckblick {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.radar-play:hover:enabled {
   background: var(--akzent-stark);
 }
 .radar-schieber {
@@ -1888,11 +1520,19 @@ textarea {
   accent-color: var(--akzent);
   cursor: pointer;
 }
+/* Feste Breite, sonst wandert der Schieber mit der Länge des Textes */
 .radar-zeit {
-  flex-shrink: 0;
+  flex: 0 0 13.5rem;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
   font-size: 0.74rem;
   color: var(--text-2);
   white-space: nowrap;
+}
+.radar-zeit b {
+  color: var(--text);
+  font-size: 0.86rem;
 }
 .radar-zeit.vorhersage {
   color: var(--warn);
@@ -1910,6 +1550,11 @@ textarea {
   border: 1px solid var(--rand);
   box-shadow: var(--schatten-1);
   backdrop-filter: blur(6px);
+}
+/* Mit Abspielleiste stehen die Legenden darüber */
+.radar-leiste ~ .radar-legende,
+.radar-leiste ~ .temp-legende {
+  bottom: 98px;
 }
 .radar-legende .rl-titel {
   font-size: 0.68rem;
@@ -2361,7 +2006,6 @@ textarea {
 /* ============================================================ Hilfsklassen */
 .reihe { display: flex; align-items: center; gap: var(--a2); }
 .reihe.luecke > .spacer { flex: 1; }
-.spalte { display: flex; flex-direction: column; gap: var(--a2); }
 .dimm { color: var(--text-3); }
 .klein-txt { font-size: 0.8rem; }
 .nowrap { white-space: nowrap; }
@@ -3018,36 +2662,6 @@ button.nav-eintrag {
    Steht am Ende, damit es die Grundregeln der Kacheln überschreibt. Gemessen wird die Innenbreite der Kachel. */
 .uhr-zeit { font-size: min(2.6rem, 19cqi); }
 .uhr-gross-zeit { font-size: min(4rem, 32cqi); }
-@container kachel (max-width: 200px) {
-  .gauge-zeile {
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--a2);
-  }
-  .gauge-zeile .spalte {
-    width: 100%;
-    gap: var(--a1);
-    text-align: center;
-  }
-  .gauge-zeile .lq-kopf { margin-bottom: 0; }
-  .gauge-zeile .lq-gitter { column-gap: var(--a3); }
-  .mond-haupt { gap: var(--a3); }
-  .pollen-tab { padding: 5px 2px; font-size: 0.72rem; }
-  .pollen-info { min-width: 0; }
-  .pollen-pegel { justify-content: flex-end; }
-  .pegel-bahn { display: none; }
-  .pegel-label { white-space: normal; }
-}
 @container kachel (max-width: 150px) {
   .kw-titel { font-size: 0.66rem; letter-spacing: 0; }
-  .gauge { width: 80px; height: 50px; }
-  .gauge .gwert { font-size: 1.1rem; }
-  .gauge-zeile .lq-gitter { column-gap: var(--a2); }
-  .lq-stufe { font-size: 0.85rem; }
-  .mond-haupt { gap: var(--a2); }
-  .mond-gross { font-size: 2.3rem; }
-  .mond-prozent { font-size: 1.4rem; }
-  .pollen-tabs { flex-wrap: wrap; }
-  .jm-badge { display: none; }
-  .pollen-region .dimm { display: none; }
 }

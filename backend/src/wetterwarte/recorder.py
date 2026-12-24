@@ -11,12 +11,14 @@ liegt in der Datenbank, nicht im Speicher.
 import asyncio
 import logging
 import time
+from datetime import timedelta
 
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlmodel import select
 
 from . import klima_aggregat, ortsdienst, radar_archiv, wetterdienst
 from .db import SessionLocal
+from .messgroessen import MESSGROESSEN, aus_quelle
 from .models.aufzeichnung import AufzeichnungOrt
 from .models.einstellung import Einstellung
 from .models.messwert import Messwert
@@ -32,9 +34,11 @@ MIN_INTERVALL_MIN = 5
 MAX_INTERVALL_MIN = 60
 INTERVALL_SCHLUESSEL = "aufzeichnung_intervall_min"
 
-BASIS_VARS = {"temperatur", "feuchte", "wind", "druck"}
-LUFT_VARS = {"aqi", "pm2_5", "pm10", "o3", "no2"}
-STANDARD_VARS = BASIS_VARS | LUFT_VARS
+BASIS_VARS = aus_quelle("basis")
+LUFT_VARS = aus_quelle("luft")
+REGEN = "niederschlag"
+# So weit reicht die Quelle zurück, wenn Regen zum ersten Mal oder nach einer Pause aufgezeichnet wird
+REGEN_NACHTRAG_TAGE = 92
 
 
 def _klemme(minuten: int) -> int:
@@ -101,7 +105,7 @@ async def _schreibe_aktuell() -> None:
     zeitpunkt = jetzt()
     auswahl = await _auswahl()
     for o in await ortsdienst.alle():
-        aktiv, variablen = auswahl.get(o.slug, (True, set(STANDARD_VARS)))
+        aktiv, variablen = auswahl.get(o.slug, (True, set(MESSGROESSEN)))
         if not aktiv or not variablen:
             continue
         werte: dict[str, float] = {}
@@ -121,6 +125,36 @@ async def _schreibe_aktuell() -> None:
             if isinstance(wert, int | float):
                 zeilen.append({"ort": o.slug, "zeit": zeitpunkt, "variable": variable, "wert": float(wert)})
         await _speichere(zeilen)
+
+
+async def _regen_seit(seit) -> set[str]:
+    """Orte, für die es seit diesem Zeitpunkt schon Regenwerte gibt."""
+    async with SessionLocal() as session:
+        stmt = select(Messwert.ort).where(Messwert.variable == REGEN, Messwert.zeit >= seit).distinct()
+        return set((await session.execute(stmt)).scalars().all())
+
+
+async def _schreibe_regen() -> None:
+    """Regen als fertige Stundenmengen, unabhängig vom Takt: Jede Stunde zählt genau einmal. Der gemeinsame Abruf
+    reicht 24 Stunden zurück; war länger nichts da, wird nachgetragen und der Ort neu verdichtet."""
+    auswahl = await _auswahl()
+    frisch = await _regen_seit(jetzt() - timedelta(hours=20))
+    for o in await ortsdienst.alle():
+        aktiv, variablen = auswahl.get(o.slug, (True, set(MESSGROESSEN)))
+        if not aktiv or REGEN not in variablen:
+            continue
+        if o.slug in frisch:
+            basis = await wetterdienst.basis(o)
+            reihe = openmeteo.regenstunden(basis.wert) if basis.status == "ok" and basis.wert else []
+        else:
+            try:
+                reihe = openmeteo.stundenbeginn(await openmeteo.historie(o.lat, o.lon, "precipitation", REGEN_NACHTRAG_TAGE))
+            except Exception as fehler:
+                log.warning("Regen für %s nicht nachgetragen: %s", o.slug, fehler)
+                continue
+        await _speichere([{"ort": o.slug, "zeit": zeit, "variable": REGEN, "wert": wert} for zeit, wert in reihe])
+        if o.slug not in frisch:
+            await klima_aggregat.aktualisiere([o.slug])
 
 
 async def _schritt(name: str, aufgabe) -> None:
@@ -147,6 +181,7 @@ async def schleife() -> None:
     while True:
         beginn = time.monotonic()
         await _schritt("Messwerte", _schreibe_aktuell)
+        await _schritt("Regen", _schreibe_regen)
         # Nur den laufenden Monat verdichten, damit die Kosten nicht mit dem Archiv wachsen.
         await _schritt("Monatsaggregate", _laufende_monate)
         await _schritt("Radar-Archiv", radar_archiv.schnappschuss)

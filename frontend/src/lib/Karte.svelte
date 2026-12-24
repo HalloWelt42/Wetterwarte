@@ -7,19 +7,27 @@
   import { orteState } from "../kern/orte.svelte";
   import HilfeLink from "./HilfeLink.svelte";
   import { karteEinst, kachelUrl, BLITZE_LIMIT_MAX } from "./karteEinst.svelte";
+  import { uhrzeit } from "../kern/zeit";
+  import { FILM_STUNDEN } from "../karte/bilder";
+  import { KARTE_DUNKEL, KARTE_HELL } from "../karte/farben";
+  import { kartenfilm } from "../karte/kartenfilm.svelte";
+  import { schrittText } from "../karte/worte";
+  import { rueckblickStufen } from "../karte/zeitleiste";
 
   let kartenEl: HTMLDivElement;
   let map: maplibregl.Map | undefined;
   let ohneKarte = $state(false); // kein WebGL: Hinweis statt Karte (kern/webgl.ts)
   let ortMarker: maplibregl.Marker | undefined;
 
-  // Overlay-Namen fuer das Ebenen-Panel. Der DWD-Nowcast (Niederschlagsvorhersage
-  // bis +2h) steckt bereits im Radar-Overlay (RV-Frames) - daher kein eigener,
-  // redundanter Nowcast-Schalter mehr.
+  let bereit = $state(false); // Stil geladen, Ebenen angelegt
+  const ortszoom = (): number => (karteEinst.overlays.wolken ? 6 : 7); // Wolken brauchen den weiteren Blick
+
+  // Overlay-Namen für das Ebenen-Panel. Die Regenvorhersage bis +2 h gehört zum Regen, darum kein eigener Schalter.
   const overlayNamen: [string, string][] = [
     ["blitze", "Blitze"],
     ["warnungen", "Warnungen"],
-    ["radar", "Radar"],
+    ["wolken", "Wolken"],
+    ["radar", "Regen"],
     ["wind", "Wind"],
     ["temperatur", "Temperatur"],
   ];
@@ -47,7 +55,7 @@
         layers: [{ id: "grund", type: "raster", source: "grund" }],
       },
       center: aktiverOrt(),
-      zoom: 7,
+      zoom: ortszoom(),
       attributionControl: false,
     })) ?? undefined;
     if (!map) {
@@ -65,6 +73,7 @@
       baueWarnEbene();
       baueBlitzEbene();
       baueWellenEbene();
+      bereit = true;
       void ladeBlitze();
       if (karteEinst.overlays.temperatur || karteEinst.overlays.wind) void ladeGitter();
     });
@@ -74,10 +83,9 @@
     blitzTimer = setInterval(() => void ladeBlitze(), 30000);
     return () => {
       clearInterval(blitzTimer);
-      stoppeRadar();
-      if (radarRahmenTimer) clearInterval(radarRahmenTimer);
       if (warnTimer) clearInterval(warnTimer);
       if (gitterTimer) clearInterval(gitterTimer);
+      bereit = false;
       ortMarker?.remove();
       map?.remove();
       map = undefined; // verhindert Zugriffe auf die entfernte Karte in noch laufenden Callbacks
@@ -445,172 +453,41 @@
     if (karteEinst.overlays.blitze) void ladeBlitze();
   });
 
-  // --- Regen-Radar (eigenes DWD-RADOLAN: gemessen + Nowcast, als Bild-Overlay) ---
-  interface RadarFrame {
-    id: string;
-    zeit: string;
-    offset: number;
-    art: "gemessen" | "vorhersage";
-  }
-  let radarFrames = $state<RadarFrame[]>([]);
-  let radarIdx = $state(0);
-  let radarSpielt = $state(false);
-  let radarLaedt = $state(false);
-  let radarStand = $state("");
-  // Während das Radar abgespielt wird, wartet eine neue Fassung.
-  onMount(() => neuLadenAufhalten(() => radarSpielt));
-  let radarGebaut = false;
-  let radarTimer: ReturnType<typeof setInterval> | undefined;
-  let radarRahmenTimer: ReturnType<typeof setInterval> | undefined;
-  const radarUrl = (id: string) => `/api/v1/radar/bild/${id}.png`;
-
-  // Frame-Liste periodisch auffrischen: das Backend rotiert die Vorhersage-Frames
-  // (neues DWD-Archiv alle paar Minuten). Ohne Auffrischung zeigt der Abspieler auf
-  // inzwischen entfernte Frames -> 404. Die aktuelle Position wird ueber die ID gehalten.
-  async function frischeRahmen(): Promise<void> {
-    try {
-      const antwort = await fetch("/api/v1/radar/rahmen");
-      const d = (await antwort.json()).data as { frames: RadarFrame[]; stand: string };
-      if (!d.frames?.length) return;
-      const altId = radarFrames[radarIdx]?.id;
-      radarFrames = d.frames;
-      radarStand = d.stand ?? "";
-      for (const f of d.frames) new Image().src = radarUrl(f.id);
-      const neu = d.frames.findIndex((f) => f.id === altId);
-      radarIdx = neu >= 0 ? neu : Math.min(radarIdx, d.frames.length - 1);
-      // Live-Modus folgt immer dem neuesten gemessenen Frame.
-      if (karteEinst.radarModus === "live") springeLive();
-    } catch {
-      // still ignorieren
-    }
-  }
-
-  async function ladeRadar(): Promise<void> {
-    if (radarLaedt) return;
-    radarLaedt = true;
-    try {
-      const antwort = await fetch("/api/v1/radar/rahmen");
-      const d = (await antwort.json()).data as { coords: [number, number][]; frames: RadarFrame[]; stand: string };
-      if (!d.frames?.length) return;
-      radarFrames = d.frames;
-      radarStand = d.stand ?? "";
-      // Bilder vorladen, damit der Abspieler nicht flackert.
-      for (const f of d.frames) new Image().src = radarUrl(f.id);
-      // Startbild = "jetzt" (letzter gemessener Frame).
-      const jetztI = d.frames.map((f) => f.art).lastIndexOf("gemessen");
-      const startI = jetztI >= 0 ? jetztI : 0;
-      if (map) {
-        const koord = d.coords as [[number, number], [number, number], [number, number], [number, number]];
-        if (!radarGebaut) {
-          // Quelle gleich mit dem Startbild bauen (kein sofortiges updateImage -> kein Abbruch).
-          map.addSource("radar", { type: "image", url: radarUrl(d.frames[startI].id), coordinates: koord });
-          const drueber = map.getLayer("beschriftung") ? "beschriftung" : map.getLayer("blitze") ? "blitze" : undefined;
-          map.addLayer(
-            { id: "radar", type: "raster", source: "radar", paint: { "raster-opacity": 0.72, "raster-fade-duration": 0 } },
-            drueber,
-          );
-          radarGebaut = true;
-        } else {
-          (map.getSource("radar") as maplibregl.ImageSource | undefined)?.setCoordinates(koord);
-          zeigeRadar(startI);
-        }
-      }
-      radarIdx = startI;
-      // Im Live-Modus stehen bleiben (startI ist bereits der aktuelle Stand),
-      // im Animations-Modus die Zeitleiste abspielen.
-      if (karteEinst.radarModus === "animation") starteRadar();
-    } catch {
-      // still ignorieren - alter Stand bleibt
-    } finally {
-      radarLaedt = false;
-    }
-  }
-
-  // Auf den aktuellen ("gemessenen") Stand springen - fuer den Live-Modus.
-  function springeLive(): void {
-    if (!radarFrames.length) return;
-    const i = radarFrames.map((f) => f.art).lastIndexOf("gemessen");
-    const j = i >= 0 ? i : radarFrames.length - 1;
-    radarIdx = j;
-    zeigeRadar(j);
-  }
-
-  function setzeRadarModus(m: "animation" | "live"): void {
-    karteEinst.radarModus = m;
-    if (m === "live") {
-      stoppeRadar();
-      springeLive();
-    } else {
-      starteRadar();
-    }
-  }
-
-  function zeigeRadar(i: number): void {
-    const f = radarFrames[i];
-    if (!f || !map?.getSource("radar")) return;
-    (map.getSource("radar") as maplibregl.ImageSource).updateImage({ url: radarUrl(f.id) });
-  }
-
-  function starteRadar(): void {
-    if (radarTimer || radarFrames.length < 2) return;
-    radarSpielt = true;
-    radarTimer = setInterval(() => {
-      // am Ende kurz halten, dann von vorn.
-      const naechster = radarIdx + 1 >= radarFrames.length ? 0 : radarIdx + 1;
-      radarIdx = naechster;
-      zeigeRadar(naechster);
-    }, 450);
-  }
-
-  function stoppeRadar(): void {
-    if (radarTimer) clearInterval(radarTimer);
-    radarTimer = undefined;
-    radarSpielt = false;
-  }
-
-  function radarAbspielen(): void {
-    if (radarSpielt) stoppeRadar();
-    else starteRadar();
-  }
-
-  function radarSchieben(i: number): void {
-    stoppeRadar();
-    radarIdx = i;
-    zeigeRadar(i);
-  }
-
-  // Radar an den Schalter koppeln: einschalten laedt + spielt, ausschalten blendet aus.
-  $effect(() => {
-    const an = karteEinst.overlays.radar;
-    if (an) {
-      if (!radarGebaut) void ladeRadar();
-      else {
-        if (map?.getLayer("radar")) map.setLayoutProperty("radar", "visibility", "visible");
-        // untrack: sonst wuerde Pause (radarSpielt=false) diesen Effect neu ausloesen
-        // und die Wiedergabe sofort wieder starten - die Steuerung waere kaputt.
-        untrack(() => {
-          if (karteEinst.radarModus === "live") springeLive();
-          else if (!radarSpielt) starteRadar();
-        });
-      }
-      if (!radarRahmenTimer) radarRahmenTimer = setInterval(() => void frischeRahmen(), 180000);
-    } else {
-      stoppeRadar();
-      if (radarRahmenTimer) clearInterval(radarRahmenTimer);
-      radarRahmenTimer = undefined;
-      if (map?.getLayer("radar")) map.setLayoutProperty("radar", "visibility", "none");
-    }
+  // --- Regen und Wolken: Bildlisten, Zeitleiste und Wiedergabe (src/karte/kartenfilm.svelte.ts)
+  const film = kartenfilm({
+    karte: () => (bereit ? map : undefined),
+    wahl: () => ({ regen: karteEinst.overlays.radar, wolken: karteEinst.overlays.wolken, rueckblickMin: rueckblick * 60 }),
+    farben: () => (karteEinst.basis === "hell" ? KARTE_HELL : KARTE_DUNKEL),
+    eigenerGrund: () => karteEinst.basis !== "satellit",
+    ueber: "beschriftung",
   });
+  const abspieler = film.abspieler;
+  onMount(() => neuLadenAufhalten(() => abspieler.spielt)); // während der Wiedergabe wartet eine neue Fassung
+  const filmAn = $derived(karteEinst.overlays.radar || karteEinst.overlays.wolken);
+  const schritt = $derived(abspieler.aktuell);
+  const filmText = $derived.by(() => {
+    if (schritt) return schrittText(schritt, "");
+    const fehlt = (karteEinst.overlays.radar && film.fehlt.regen) || (karteEinst.overlays.wolken && film.fehlt.wolken);
+    return fehlt ? "Bilder gerade nicht erreichbar" : "Bilder laden ...";
+  });
+  const rueckblicke = $derived(rueckblickStufen(film.radar?.archiv_stunden ?? 0));
+  const rueckblick = $derived(rueckblicke.includes(karteEinst.rueckblick) ? karteEinst.rueckblick : FILM_STUNDEN);
 
-  // Beschriftung des aktuellen Frames (Ortszeit Deutschland).
-  const radarAktiv = $derived(radarFrames[radarIdx]);
-  const radarZeitLabel = $derived.by(() => {
-    const f = radarAktiv;
-    if (!f) return "";
-    const t = new Date(f.zeit).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
-    if (f.offset === 0) return `${t} Uhr - jetzt`;
-    if (f.offset < 0) return `${t} Uhr - vor ${-f.offset} Min`;
-    return `${t} Uhr - Vorhersage +${f.offset} Min`;
+  function setzeModus(m: "animation" | "live"): void {
+    karteEinst.radarModus = m;
+    if (m === "live") abspieler.aufJetzt();
+    else abspieler.starte();
+  }
+  // Animation beginnt von selbst, sobald die erste Zeitleiste da ist
+  let begonnen = false;
+  $effect(() => {
+    if (!filmAn || !abspieler.schritte.length) {
+      begonnen = false;
+      return;
+    }
+    if (begonnen) return;
+    begonnen = true;
+    untrack(() => karteEinst.radarModus === "animation" && abspieler.starte());
   });
 
   // --- Optionale Blitz-Wellen-Simulation (live via WebSocket) ---
@@ -745,7 +622,7 @@
     void orteState.liste.length; // auch auf spaeter geladene Ortsliste reagieren
     const ziel = aktiverOrt();
     ortMarker?.setLngLat(ziel);
-    map?.flyTo({ center: ziel, zoom: 7, duration: 800 });
+    map?.flyTo({ center: ziel, zoom: untrack(ortszoom), duration: 800 });
   });
 </script>
 
@@ -805,35 +682,41 @@
       </div>
     </div>
 
-    {#if karteEinst.overlays.radar}
-      <!-- Radar-Steuerung: Umschalter Live/Animation, im Animationsmodus mit Zeitleiste -->
+    {#if filmAn}
+      <!-- Steuerung von Regen und Wolken: nur der aktuelle Stand oder die Zeitleiste -->
       <div class="radar-leiste" style="z-index: 3;">
-        <div class="radar-modus" role="group" aria-label="Radar-Modus">
-          <button class:aktiv={karteEinst.radarModus === "live"} onclick={() => setzeRadarModus("live")} title="Nur aktueller Stand">
+        <div class="radar-modus" role="group" aria-label="Ablauf">
+          <button class:aktiv={karteEinst.radarModus === "live"} onclick={() => setzeModus("live")} title="Nur aktueller Stand">
             <i class="fa-solid fa-circle-dot"></i> Live
           </button>
-          <button class:aktiv={karteEinst.radarModus === "animation"} onclick={() => setzeRadarModus("animation")} title="Zeitleiste abspielen">
+          <button class:aktiv={karteEinst.radarModus === "animation"} onclick={() => setzeModus("animation")} title="Zeitleiste abspielen">
             <i class="fa-solid fa-film"></i> Animation
           </button>
         </div>
         {#if karteEinst.radarModus === "animation"}
-          <button class="radar-play" onclick={radarAbspielen} aria-label={radarSpielt ? "Pause" : "Abspielen"}>
-            <i class="fa-solid {radarSpielt ? 'fa-pause' : 'fa-play'}"></i>
+          <button class="radar-play" onclick={() => abspieler.umschalten()} disabled={abspieler.schritte.length < 2} aria-label={abspieler.spielt ? "Pause" : "Abspielen"}>
+            <i class="fa-solid {abspieler.spielt ? 'fa-pause' : 'fa-play'}"></i>
           </button>
           <input name="radar-zeit"
             class="radar-schieber"
             type="range"
             min="0"
-            max={Math.max(0, radarFrames.length - 1)}
-            value={radarIdx}
-            oninput={(e) => radarSchieben(+e.currentTarget.value)}
-            aria-label="Radar-Zeitpunkt"
+            max={Math.max(0, abspieler.schritte.length - 1)}
+            value={abspieler.index}
+            oninput={(e) => abspieler.waehle(+e.currentTarget.value)}
+            aria-label="Zeitpunkt"
+            aria-valuetext={schritt ? `${uhrzeit(schritt.zeit, "")} Uhr, ${filmText}` : filmText}
           />
         {/if}
-        <span class="radar-zeit tnum" class:vorhersage={radarAktiv?.art === "vorhersage"}>
-          {radarLaedt && !radarFrames.length ? "Radar wird geladen ..." : radarZeitLabel}
-        </span>
+        {#if karteEinst.radarModus === "animation" && rueckblicke.length > 1}
+          <select class="radar-rueckblick" value={rueckblick} onchange={(e) => (karteEinst.rueckblick = +e.currentTarget.value)} aria-label="Rückblick" title="Rückblick">
+            {#each rueckblicke as h (h)}<option value={h}>{h > 24 ? "Archiv" : `${h} h`}</option>{/each}
+          </select>
+        {/if}
+        <span class="radar-zeit tnum" class:vorhersage={schritt?.art === "vorhersage"}>{#if schritt}<b>{uhrzeit(schritt.zeit, "")} Uhr</b>{/if}<span>{filmText}</span></span>
       </div>
+    {/if}
+    {#if karteEinst.overlays.radar}
       <!-- Legende: Regenrate mm/h -->
       <div class="radar-legende" style="z-index: 3;">
         <span class="rl-titel">Regen mm/h</span>
@@ -873,6 +756,6 @@
       </div>
     {/if}
 
-    <div class="attribution" style="z-index: 2;">© OpenStreetMap, © CARTO &middot; Blitze: Blitzortung.org &middot; Radar: DWD RADOLAN</div>
+    <div class="attribution" style="z-index: 2;">© OpenStreetMap, © CARTO &middot; Blitze: Blitzortung.org &middot; Regen: DWD{#if karteEinst.overlays.wolken}{" "}&middot; Wolken: EUMETSAT{/if}</div>
   </div>
 </section>

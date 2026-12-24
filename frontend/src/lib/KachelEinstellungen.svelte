@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ui } from "./ui.svelte";
   import { konf } from "./kachelConf.svelte";
-  import { registry, type Feld } from "./kacheln/registry";
+  import { gewaehlt, registry, type Feld } from "./kacheln/registry";
   import { orteState } from "../kern/orte.svelte";
 
   const def = $derived(registry[konf.typ]);
@@ -40,12 +40,6 @@
   }
 
   // Einfachauswahl (Segment)
-  function aktuelleAuswahl(feld: Feld): string | number | undefined {
-    const w = konf.werte[feld.schluessel] as string | number | undefined;
-    if (w !== undefined) return w;
-    const opt = feld.optionen ?? [];
-    return opt.length ? opt[opt.length - 1].wert : undefined;
-  }
   function setzeAuswahl(feld: Feld, wert: string | number): void {
     konf.werte[feld.schluessel] = wert;
     geaendert();
@@ -106,7 +100,7 @@
           <span class="fz-lab">{feld.label}</span>
           <span class="segment">
             {#each feld.optionen ?? [] as o}
-              <button class:aktiv={aktuelleAuswahl(feld) === o.wert} onclick={() => setzeAuswahl(feld, o.wert)}>{o.label}</button>
+              <button class:aktiv={gewaehlt(feld, konf.werte) === o.wert} onclick={() => setzeAuswahl(feld, o.wert)}>{o.label}</button>
             {/each}
           </span>
         </div>

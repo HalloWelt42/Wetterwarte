@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     # DWD OpenData: RADOLAN-Radar. RY = gemessene Regenrate (5 min, mm/h, 900x900);
     # RV = RADVOR-Nowcast (Analyse + bis +2 h, mm/h, DE1200). Selbst geholt und gerendert.
     dwd_radar_base: str = "https://opendata.dwd.de/weather/radar"
+    # Offener Kartendienst (WMS) von EUMETSAT: Wolkenbilder des Wettersatelliten (providers/wolken.py).
+    eumetsat_base: str = "https://view.eumetsat.int/geoserver"
     # DWD GeoServer (WFS): amtliche Warn-Polygone (zusammengefasst) fuer das Karten-Overlay.
     dwd_warn_wfs: str = "https://maps.dwd.de/geoserver/dwd/ows"
     # Verzeichnis fuer den Offline-Kachel-Cache (themengetrennt je Anbieter). Dev: fest
@@ -66,6 +68,8 @@ class Settings(BaseSettings):
     sichere_adresse: str = ""
     # Aktive Warnungen: der Melder prüft im Hintergrund in diesem Takt (Sekunden); 0 schaltet ihn ab.
     melder_takt_s: int = 300
+    # Wolkenradar: so oft (Sekunden) nach neuen Satellitenbildern sehen; 0 schaltet es ab. Neu ist alle 10 Minuten eins.
+    wolken_takt_s: int = 240
 
 
 settings = Settings()

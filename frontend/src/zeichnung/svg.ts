@@ -81,12 +81,21 @@ export function wertverlauf(id: string, reihe: Farbreihe, v0: number, y0: number
   return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${z(y0)}" y2="${z(y1)}">${stufen.join("")}</linearGradient>`;
 }
 
-/** Weiche Linie durch Punkte, ohne über die Werte hinauszuschwingen. */
+/** Weiche Linie durch Punkte, ohne über die Werte hinauszuschwingen (monotone kubische Kurve). */
 export function kurve(punkte: [number, number][]): string {
+  const n = punkte.length;
+  const steigung = Array.from({ length: Math.max(0, n - 1) }, (_, i) => (punkte[i + 1][1] - punkte[i][1]) / (punkte[i + 1][0] - punkte[i][0] || 1));
+  // An Gipfeln und Tälern waagerecht, sonst das harmonische Mittel der Nachbarn: das bleibt immer flach genug
+  const tangente = punkte.map((_, i) => {
+    const [vor, nach] = [steigung[i - 1], steigung[i]];
+    if (vor === undefined || nach === undefined) return vor ?? nach ?? 0;
+    return vor * nach <= 0 ? 0 : (2 * vor * nach) / (vor + nach);
+  });
   let d = `M${z(punkte[0][0])},${z(punkte[0][1])}`;
-  for (let i = 1; i < punkte.length; i++) {
-    const mitte = z((punkte[i - 1][0] + punkte[i][0]) / 2);
-    d += ` C${mitte},${z(punkte[i - 1][1])} ${mitte},${z(punkte[i][1])} ${z(punkte[i][0])},${z(punkte[i][1])}`;
+  for (let i = 1; i < n; i++) {
+    const [[x0, y0], [x1, y1]] = [punkte[i - 1], punkte[i]];
+    const drittel = (x1 - x0) / 3;
+    d += ` C${z(x0 + drittel)},${z(y0 + tangente[i - 1] * drittel)} ${z(x1 - drittel)},${z(y1 - tangente[i] * drittel)} ${z(x1)},${z(y1)}`;
   }
   return d;
 }

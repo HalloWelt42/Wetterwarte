@@ -23,6 +23,16 @@ const FARBEN = {
   temp: [[-20, "#b58cff"], [-8, "#8d8bff"], [0, "#4f9dff"], [7, "#2fc0dc"], [13, "#35c98a"], [19, "#a5cf3a"], [25, "#ffb62e"], [31, "#ff7a2f"], [37, "#ff3d3d"], [42, "#e0218a"]],
   /** Regen in mm je Stunde. */
   regen: [[0, "#5fb4ff"], [1, "#2f8bff"], [5, "#2560e0"], [15, "#7a45e6"], [40, "#d03bd6"]],
+  /** UV-Index: gering grün, hoch orange, extrem violett. */
+  uv: [[0, "#6fbf73"], [3, "#d6cb35"], [6, "#ff9d2e"], [8, "#ff4b3a"], [11, "#b75bff"]],
+  /** Europäischer Luftqualitätsindex; auch für Schadstoffe in Prozent vom Richtwert. */
+  luft: [[0, "#38c98b"], [25, "#a5cf3a"], [50, "#ffb62e"], [75, "#ff6a3a"], [100, "#d8305c"], [150, "#9a3bd6"]],
+  /** Pollenstufe des Wetterdienstes, 0 bis 3. */
+  pollen: [[0, "#7d8a99"], [0.5, "#8dc75a"], [1, "#d6cb35"], [2, "#ff9d2e"], [3, "#ff4b3a"]],
+  /** Abweichung vom Klimamittel in Grad: kälter blau, wärmer rot. */
+  abw: [[-6, "#3d6bff"], [-2, "#4f9dff"], [-0.4, "#8fb5d8"], [0, "#9aa8b6"], [0.4, "#e0a878"], [2, "#ff8a3a"], [6, "#ff3d3d"]],
+  /** Luftfeuchte in Prozent. */
+  feuchte: [[0, "#8fd4f5"], [100, "#1d6fe0"]],
 } satisfies Record<string, Stufe[]>;
 
 export type Farbreihe = keyof typeof FARBEN;
@@ -61,7 +71,7 @@ export function wertfarbe(reihe: Farbreihe, wert: number, modus: Modus, schrift 
   else if (i > 0) farbe = mische(stufen[i - 1][1], stufen[i][1], (wert - stufen[i - 1][0]) / (stufen[i][0] - stufen[i - 1][0]));
   if (!schrift) return farbe;
   if (modus === "hell") return mische(farbe, "#000820", 0.36);
-  return reihe === "regen" ? mische(farbe, "#ffffff", 0.22) : farbe;
+  return reihe === "regen" || reihe === "feuchte" ? mische(farbe, "#ffffff", 0.22) : farbe;
 }
 
 export const windfarbe = (kmh: number, modus: Modus, schrift = false): string => wertfarbe("wind", kmh, modus, schrift);

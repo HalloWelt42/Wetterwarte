@@ -1,7 +1,8 @@
 """Klima-Normale aus dem Open-Meteo-Archiv (ERA5): Monatsmittel Temperatur +
 mittlerer Monatsniederschlag ueber einen Referenzzeitraum.
 
-Ergibt ein klassisches Klimadiagramm (12 Monate). Die Werte aendern sich nur
+Ergibt ein klassisches Klimadiagramm (12 Monate) und für den Vergleich mit der
+Aufzeichnung je Kalendertag das Mittel mit seiner üblichen Spanne. Die Werte aendern sich nur
 langsam; das Backend speichert sie und schreibt sie gelegentlich fort.
 """
 
@@ -9,13 +10,42 @@ from collections import defaultdict
 from datetime import date
 
 import httpx
+import numpy as np
 
 ARCHIVE_BASE = "https://archive-api.open-meteo.com/v1/archive"
 MONATE_KURZ = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
 
+# Ein Kalendertag allein ist auch über 15 Jahre zu sprunghaft; die Tage davor und danach zählen mit.
+FENSTER_TAGE = 7
+SCHALTJAHR = 2024
+
+
+def tag_im_schaltjahr(t: date) -> int:
+    """Nummer des Kalendertags (0 bis 365), in jedem Jahr gleich; der 29. Februar hat die 59."""
+    return t.replace(year=SCHALTJAHR).timetuple().tm_yday - 1
+
+
+def tagesnormalen(zeiten: list[str], temps: list[float | None], regen: list[float | None]) -> list[list[float]]:
+    """Je Tag des Schaltjahrs [Temperaturmittel, zehntkältester, zehntwärmster Anteil, Regen in mm]."""
+    temp_je_tag: list[list[float]] = [[] for _ in range(366)]
+    regen_je_tag: list[list[float]] = [[] for _ in range(366)]
+    for t, temp, mm in zip(zeiten, temps, regen, strict=True):
+        tag = tag_im_schaltjahr(date.fromisoformat(t))
+        if temp is not None:
+            temp_je_tag[tag].append(temp)
+        if mm is not None:
+            regen_je_tag[tag].append(mm)
+    ergebnis = []
+    for tag in range(366):
+        nachbarn = [(tag + d) % 366 for d in range(-FENSTER_TAGE, FENSTER_TAGE + 1)]
+        t = np.array([w for n in nachbarn for w in temp_je_tag[n]])
+        mm = np.array([w for n in nachbarn for w in regen_je_tag[n]])
+        ergebnis.append([round(float(w), 2) for w in (t.mean(), np.percentile(t, 10), np.percentile(t, 90), mm.mean())])
+    return ergebnis
+
 
 async def normalen(lat: float, lon: float, jahre: int = 15) -> dict:
-    """Monatsnormale (Temperatur-Mittel, Niederschlags-Mittel) der letzten `jahre` Jahre."""
+    """Monats- und Tagesnormale (Temperatur, Niederschlag) der letzten `jahre` Jahre."""
     heute = date.today()
     start = date(heute.year - jahre, 1, 1)
     ende = date(heute.year - 1, 12, 31)
@@ -73,6 +103,7 @@ async def normalen(lat: float, lon: float, jahre: int = 15) -> dict:
     jahres_nied = [x["niederschlag"] for x in monate if x["niederschlag"] is not None]
     return {
         "monate": monate,
+        "tage": tagesnormalen(zeiten, temps, niederschlag),
         "von": start.year,
         "bis": ende.year,
         "jahresmittel_temp": round(sum(jahres_temp) / len(jahres_temp), 1) if jahres_temp else None,

@@ -38,13 +38,13 @@ export function wolke(x: number, y: number, breite: number, oben: string, unten:
   return `<defs>${verlauf(id, bildfarbe(oben, modus), bildfarbe(unten, modus))}</defs><path d="${WOLKENFORM[form]}" transform="translate(${z(x)} ${z(y)}) scale(${z(breite / 100, 3)})" fill="url(#${id})"/>`;
 }
 
-function sonne(x: number, y: number, r: number, tief: number, modus: Modus): string {
+export function sonne(x: number, y: number, r: number, tief: number, modus: Modus): string {
   const id = kennung();
   const schein = bildfarbe(mische("#ffe27a", "#ff7a3a", tief), modus);
   return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${schein}" stop-opacity=".75"/><stop offset=".45" stop-color="${schein}" stop-opacity=".22"/><stop offset="1" stop-color="${schein}" stop-opacity="0"/></radialGradient></defs><circle cx="${z(x)}" cy="${z(y)}" r="${z(r * 3)}" fill="url(#${id})"/><circle cx="${z(x)}" cy="${z(y)}" r="${z(r)}" fill="${bildfarbe(mische("#fff3b8", "#ffb35a", tief), modus)}"/>`;
 }
 
-function sterne(b: number, h: number, anzahl: number, modus: Modus): string {
+export function sterne(b: number, h: number, anzahl: number, modus: Modus): string {
   const q = zufall(5);
   const punkte = Array.from({ length: anzahl }, () => `<circle cx="${z(q() * b)}" cy="${z(q() * h * 0.7)}" r="${z(0.5 + q() * 0.8)}" opacity="${z(0.35 + q() * 0.6, 2)}"/>`);
   return `<g fill="${bildfarbe("#ffffff", modus)}">${punkte.join("")}</g>`;

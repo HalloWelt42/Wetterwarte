@@ -1,19 +1,20 @@
 <script lang="ts">
-  import { meteocon } from "../../../kern/icons";
+  // Einschläge der letzten 30 Minuten rund um den Ort.
   import type { OrtDaten } from "../../ortdaten.svelte";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { blitzwerte } from "../../../kern/kachelwerte";
+  import { uhr } from "../../../kern/uhr.svelte";
+  import { zeichneBlitze } from "../../../zeichnung/blitze";
+  import { BLITZUMKREIS_KM } from "../masse";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { daten }: { daten: OrtDaten } = $props();
 
-  const blitze = $derived(daten.blitze!);
+  const werte = $derived(blitzwerte(daten.kompakt!, BLITZUMKREIS_KM, uhr.jetzt));
 </script>
 
-<div class="reihe" style="gap: var(--a3)">
-  <img class="mc mittel" src={meteocon("lightning-bolt")} alt="" />
-  <div><span class="blitz-zahl">{blitze.anzahl}</span> <span class="dimm klein-txt">letzte Stunde</span></div>
-</div>
-{#if blitze?.liste?.length}
-  <div class="blitz-liste">{#each blitze.liste as b}<div class="bz"><span>{b.zeit}</span><span>{b.distanz}</span></div>{/each}</div>
+{#if werte}
+  <Zeichenflaeche ab={[250, 122]} zeichne={(b, h, modus) => zeichneBlitze(werte, b, h, modus)} />
 {:else}
-  <div class="klein-txt dimm" style="margin-top: var(--a2)">Keine Blitze in der Nähe</div>
+  <div class="kw-leer"><i class="fa-solid fa-bolt"></i><div>keine Angabe</div></div>
 {/if}

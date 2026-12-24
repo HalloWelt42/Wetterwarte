@@ -6,9 +6,9 @@
 
   const schritte = [
     { icon: "fa-location-dot", titel: "Orte hinzufügen", text: "Oben suchen oder über den Globus Demo-Orte (Extremwetter + bekannte Orte) übernehmen." },
-    { icon: "fa-table-cells-large", titel: "Kacheln zusammenstellen", text: "Mit „Kachel“ Widgets aus dem Katalog holen, frei anordnen und in der Größe ziehen." },
+    { icon: "fa-table-cells-large", titel: "Kacheln zusammenstellen", text: 'Über "Kachel" oben rechts aus dem Katalog holen, frei anordnen und in der Größe ziehen.' },
     { icon: "fa-object-group", titel: "Layouts umschalten", text: "Benannte Anordnungen (Zuhause, Garten, Reise, Unwetter) oben in der Kopfleiste." },
-    { icon: "fa-map-location-dot", titel: "Grosse Karte", text: "Radar, Warnungen, Temperatur, Wind und Blitze - links über „Grosse Karte“." },
+    { icon: "fa-map-location-dot", titel: "Große Karte", text: 'Wolken, Regen, Warnungen, Temperatur, Wind und Blitze: links unter "Große Karte".' },
   ];
 
   function los(): void {

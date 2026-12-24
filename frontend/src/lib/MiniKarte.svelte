@@ -1,6 +1,6 @@
 <script lang="ts">
   // Echte MapLibre-Mini-Karte fuer die Dashboard-Kachel. Die Einstellungen
-  // (Basiskarte, Orientierung, Blitze, Radar, Warnungen, Temperatur) leben PRO
+  // (Basiskarte, Orientierung, Blitze, Regen, Wolken, Warnungen, Temperatur) leben PRO
   // KACHEL-INSTANZ in ihrer conf - so ist jede Karten-Kachel und jedes Profil
   // unabhaengig. Zentriert auf den Ort dieser Kachel; Aufklappen -> grosse Ansicht.
   import { onMount } from "svelte";
@@ -11,6 +11,9 @@
   import { gehe } from "./route.svelte";
   import { kachelUrl } from "./karteEinst.svelte";
   import { patcheKachel } from "./kachelConf.svelte";
+  import { FILM_STUNDEN } from "../karte/bilder";
+  import { KARTE_DUNKEL, KARTE_HELL } from "../karte/farben";
+  import { kartenfilm } from "../karte/kartenfilm.svelte";
 
   let { id, conf = {}, ort }: { id: string; conf?: Record<string, any>; ort?: string } = $props();
   const slug = $derived(ort || wetter.slug);
@@ -20,6 +23,7 @@
   const orientierung = $derived(conf.orientierung === true);
   const blitzeAn = $derived(conf.blitze !== false); // Standard: an
   const radarAn = $derived(conf.radar === true);
+  const wolkenAn = $derived(conf.wolken === true);
   const warnungenAn = $derived(conf.warnungen === true);
   const temperaturAn = $derived(conf.temperatur === true);
   const blitzeLimit = $derived((conf.blitzeLimit as number) ?? 20000);
@@ -52,6 +56,7 @@
 
   let kartenEl: HTMLDivElement;
   let map: maplibregl.Map | undefined;
+  let bereit = $state(false); // Stil geladen, Ebenen angelegt
   let ohneKarte = $state(false); // kein WebGL: Hinweis statt Karte (kern/webgl.ts)
   let ortMarker: maplibregl.Marker | undefined;
   let blitzTimer: ReturnType<typeof setInterval> | undefined;
@@ -166,6 +171,7 @@
           "circle-stroke-width": 0.4,
         },
       });
+      bereit = true;
       void ladeBlitze();
       if (warnungenAn) void ladeWarnungen();
     });
@@ -177,7 +183,7 @@
 
     return () => {
       clearInterval(blitzTimer);
-      if (radarTimer) clearInterval(radarTimer);
+      bereit = false;
       if (warnTimer) clearInterval(warnTimer);
       beobachter.disconnect();
       ortMarker?.remove();
@@ -228,55 +234,13 @@
     }
   });
 
-  // --- Radar (nur der aktuelle Stand, ohne Abspieler/Vorhersage) ---
-  let radarGebaut = false;
-  let radarTimer: ReturnType<typeof setInterval> | undefined;
-
-  async function ladeMiniRadar(): Promise<void> {
-    if (!map) return;
-    try {
-      const d = (await (await fetch("/api/v1/radar/rahmen")).json()).data as {
-        coords: [number, number][];
-        frames: { id: string; art: string }[];
-      };
-      if (!map) return; // Karte kann waehrend des Ladens entfernt worden sein
-      const gemessen = d.frames.filter((f) => f.art === "gemessen");
-      const jetzt = gemessen.at(-1) ?? d.frames.at(-1);
-      if (!jetzt) return;
-      const url = `/api/v1/radar/bild/${jetzt.id}.png`;
-      const koord = d.coords as [[number, number], [number, number], [number, number], [number, number]];
-      if (!radarGebaut) {
-        map.addSource("radar", { type: "image", url, coordinates: koord });
-        map.addLayer(
-          {
-            id: "radar",
-            type: "raster",
-            source: "radar",
-            paint: { "raster-opacity": 0.7, "raster-fade-duration": 0 },
-            layout: { visibility: radarAn ? "visible" : "none" },
-          },
-          map.getLayer("beschriftung") ? "beschriftung" : undefined,
-        );
-        radarGebaut = true;
-      } else {
-        (map.getSource("radar") as maplibregl.ImageSource | undefined)?.updateImage({ url });
-      }
-    } catch {
-      // still ignorieren
-    }
-  }
-
-  // Radar an den Schalter koppeln (aktueller Stand, alle 5 min auffrischen).
-  $effect(() => {
-    if (radarAn) {
-      if (!radarGebaut) void ladeMiniRadar();
-      else if (map?.getLayer("radar")) map.setLayoutProperty("radar", "visibility", "visible");
-      if (!radarTimer) radarTimer = setInterval(() => void ladeMiniRadar(), 300000);
-    } else {
-      if (radarTimer) clearInterval(radarTimer);
-      radarTimer = undefined;
-      if (map?.getLayer("radar")) map.setLayoutProperty("radar", "visibility", "none");
-    }
+  // Regen und Wolken, nur der aktuelle Stand; die Zeitleiste hat die große Karte
+  kartenfilm({
+    karte: () => (bereit ? map : undefined),
+    wahl: () => ({ regen: radarAn, wolken: wolkenAn, rueckblickMin: FILM_STUNDEN * 60 }),
+    farben: () => (basis === "hell" ? KARTE_HELL : KARTE_DUNKEL),
+    eigenerGrund: () => basis !== "satellit",
+    ueber: "beschriftung",
   });
 
   // Auf Ortswechsel schwenken und die Pinnnadel mitfuehren.
@@ -307,7 +271,8 @@
     <button class:an={warnungenAn} title="Warnungen" aria-label="Warnungen" onclick={() => umschalten("warnungen", !warnungenAn)}><i class="fa-solid fa-triangle-exclamation"></i></button>
     <button class:an={temperaturAn} title="Temperatur" aria-label="Temperatur" onclick={() => umschalten("temperatur", !temperaturAn)}><i class="fa-solid fa-temperature-half"></i></button>
     <button class:an={blitzeAn} title="Blitze" aria-label="Blitze" onclick={() => umschalten("blitze", !blitzeAn)}><i class="fa-solid fa-bolt"></i></button>
-    <button class:an={radarAn} title="Regen-Radar" aria-label="Regen-Radar" onclick={() => umschalten("radar", !radarAn)}><i class="fa-solid fa-cloud-showers-heavy"></i></button>
+    <button class:an={wolkenAn} title="Wolken" aria-label="Wolken" onclick={() => umschalten("wolken", !wolkenAn)}><i class="fa-solid fa-cloud"></i></button>
+    <button class:an={radarAn} title="Regen" aria-label="Regen" onclick={() => umschalten("radar", !radarAn)}><i class="fa-solid fa-cloud-showers-heavy"></i></button>
   </div>
   <button class="icon-knopf mini-auf" aria-label="Große Karte öffnen" onclick={() => gehe("karte")}>
     <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
@@ -315,5 +280,5 @@
   {#if blitzAnzahl > 0 && blitzeAn}
     <div class="mini-blitz-zaehler"><i class="fa-solid fa-bolt"></i> {blitzAnzahl}</div>
   {/if}
-  <div class="mini-attribution">&copy; OpenStreetMap, &copy; CARTO &middot; Blitze: Blitzortung.org</div>
+  <div class="mini-attribution">&copy; OpenStreetMap, &copy; CARTO &middot; Blitze: Blitzortung.org{#if wolkenAn}{" "}&middot; Wolken: EUMETSAT{/if}</div>
 </div>

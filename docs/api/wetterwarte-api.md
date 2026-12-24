@@ -412,8 +412,8 @@ Langzeit-Archiv (PostgreSQL). Grundlage für die Verlaufskachel.
 Abfrageparameter:
 
 - `ort` - Ortskürzel (Slug), Standard `koeln`.
-- `variable` - Messgröße. Aufgezeichnet werden `temperatur`, `feuchte`, `wind`
-  und `druck`. Standard `temperatur`. Zur Erst-Befüllung wird nur `temperatur`
+- `variable` - Messgröße. Aufgezeichnet werden `temperatur`, `niederschlag`,
+  `feuchte`, `wind`, `druck` und die Luftwerte (`messgroessen.py`). Standard `temperatur`. Zur Erst-Befüllung wird nur `temperatur`
   rückwirkend für 30 Tage geladen; die übrigen Größen füllen sich ab
   Inbetriebnahme.
 - `tage` - Anzahl der Tage rückwärts ab heute, Standard `30`.
@@ -421,7 +421,7 @@ Abfrageparameter:
 Wichtige Antwortfelder (Liste, chronologisch aufsteigend), je Eintrag:
 
 - `tag` - Datum als `"JJJJ-MM-TT"`.
-- `wert` - Tagesmittel der gewählten Messgröße, auf eine Nachkommastelle
+- `wert` - Tagesmittel der gewählten Messgröße, bei `niederschlag` die Tagessumme, auf eine Nachkommastelle
   gerundet.
 
 Liegen für den Zeitraum keine Aufzeichnungen vor (z. B. unbekannter Ort oder
@@ -445,6 +445,32 @@ Beispiel-Antwort (gekürzt):
   "meta": { "version": "0.1.0", "platzhalter": false }
 }
 ```
+
+---
+
+## GET /wetter/klimavergleich/{ort}
+
+Stellt die eigene Aufzeichnung dem Klimamittel gegenüber, immer für dieselben Tage.
+
+- `von`, `bis` - Jahre des Klimamittels.
+- `monate` - je Monat `jahr`, `monat`, `temperatur` und `regen`, jeweils `{ "ist", "ueblich" }` oder `null`.
+  Frühere Monate erscheinen ab sieben vollständigen Tagen, der laufende sofort.
+- `tage` - je Tag `datum`, `wert` (`null` in Lücken), `ueblich` und die Grenzen `unten` und `oben`, zwischen denen
+  acht von zehn Tagen liegen.
+
+Ein Tag zählt ab 20 belegten Stunden, der heutige nie.
+
+---
+
+## GET /wolken/rahmen
+
+Zeitpunkte der Wolkenbilder (EUMETSAT) mit Kennung und Eckpunkten der Bilder. Dazu:
+
+- `GET /wolken/bild/{id}.webp` - das ganze Bild für die Karte.
+- `GET /wolken/ausschnitt/{id}.webp?lon=&lat=&zoom=&b=&h=&dichte=` - Ausschnitt um einen Ort für die Kachel; mit
+  `regen={id}` liegt das Radarbild schon darüber.
+
+Wie oft neue Bilder geholt werden, stellt `WOLKEN_TAKT_S` ein (Sekunden, Standard 240).
 
 ---
 

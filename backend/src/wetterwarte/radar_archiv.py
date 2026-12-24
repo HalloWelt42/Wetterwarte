@@ -74,13 +74,13 @@ async def schnappschuss() -> None:
         await session.commit()
 
 
-async def frames_vor(zeitpunkt: datetime) -> list[dict]:
-    """Archivierte gemessene Frames, die aelter als der uebergebene Zeitpunkt sind."""
+async def frames_vor(zeitpunkt: datetime, ab: datetime | None = None) -> list[dict]:
+    """Archivierte gemessene Frames vor einem Zeitpunkt, auf Wunsch erst ab einem früheren."""
     async with SessionLocal() as session:
         rows = (
             await session.execute(
                 select(RadarArchivFrame.frame_id, RadarArchivFrame.zeit)
-                .where(RadarArchivFrame.zeit < zeitpunkt)
+                .where(RadarArchivFrame.zeit < zeitpunkt, *([RadarArchivFrame.zeit >= ab] if ab else []))
                 .order_by(RadarArchivFrame.zeit)
             )
         ).all()

@@ -5,14 +5,14 @@ oeffentliche Dienst; spaeter zeigt sie auf den lokal gespiegelten Dienst - die
 Form der Antwort bleibt gleich.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
 from ..config import settings
 from ..gemeinsam import wetterbild
 from ..wettercode import anzeige_code, radar_code
-from ..zeit import jetzt
+from ..zeit import jetzt, lokal
 
 _WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 _RICHTUNGEN = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"]
@@ -77,15 +77,18 @@ def viertel_index(zeiten: list[str], aktuell: str) -> int:
     return index
 
 
-async def historie(lat: float, lon: float, tage: int = 30) -> list[tuple[datetime, float]]:
-    """Stündliche Temperatur der letzten `tage` Tage (für die Erst-Befüllung des Archivs).
+def _gemessen(zeiten: list[datetime], werte: list[float | None]) -> list[tuple[datetime, float]]:
+    """Nur Vergangenes: Die Antwort enthält auch kommende Stunden, und das sind Vorhersagen, keine Messwerte."""
+    grenze = jetzt()
+    return [(zeit, float(w)) for zeit, w in zip(zeiten, werte, strict=False) if w is not None and zeit <= grenze]
 
-    Zeiten in UTC; nur Vergangenes, denn die Antwort enthält auch die kommenden Stunden des
-    laufenden Tags, und das sind Vorhersagen, keine Messwerte."""
+
+async def historie(lat: float, lon: float, groesse: str = "temperature_2m", tage: int = 30) -> list[tuple[datetime, float]]:
+    """Stündliche Werte der letzten `tage` Tage in UTC, für den Nachtrag ins Archiv (höchstens 92 Tage)."""
     params = {
         "latitude": lat,
         "longitude": lon,
-        "hourly": "temperature_2m",
+        "hourly": groesse,
         "past_days": tage,
         "forecast_days": 1,
         "timezone": "GMT",
@@ -94,13 +97,19 @@ async def historie(lat: float, lon: float, tage: int = 30) -> list[tuple[datetim
         antwort = await client.get(f"{settings.open_meteo_base}/forecast", params=params)
         antwort.raise_for_status()
         h = antwort.json()["hourly"]
-    grenze = jetzt()
-    reihe = []
-    for t, w in zip(h["time"], h["temperature_2m"], strict=False):
-        zeit = datetime.fromisoformat(t).replace(tzinfo=UTC)
-        if w is not None and zeit <= grenze:
-            reihe.append((zeit, float(w)))
-    return reihe
+    return _gemessen([datetime.fromisoformat(t).replace(tzinfo=UTC) for t in h["time"]], h[groesse])
+
+
+def regenstunden(d: dict) -> list[tuple[datetime, float]]:
+    """Regenmenge der abgeschlossenen Stunden aus dem gemeinsamen Abruf (24 Stunden zurück)."""
+    h = d["hourly"]
+    return stundenbeginn(_gemessen([lokal(t, d.get("timezone")).astimezone(UTC) for t in h["time"]], h["precipitation"]))
+
+
+def stundenbeginn(reihe: list[tuple[datetime, float]]) -> list[tuple[datetime, float]]:
+    """Mengen stehen in der Quelle am Ende ihrer Stunde. Am Anfang abgelegt zählt Regen kurz vor Mitternacht noch
+    zum richtigen Tag und Monat."""
+    return [(zeit - timedelta(hours=1), wert) for zeit, wert in reihe]
 
 
 # Alles, was Desktop, Telefon und Aufzeichnung brauchen, in einem Abruf. Die Zeiten kommen in

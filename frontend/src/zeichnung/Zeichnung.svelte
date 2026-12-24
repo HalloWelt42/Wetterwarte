@@ -60,6 +60,9 @@
   .huelle :global(.z-blaetter > *) { animation: z-blatt var(--dauer) linear infinite; animation-delay: calc(var(--versatz) * -2.6s); }
   .huelle :global(.z-fall) { animation: z-fall var(--dauer) linear infinite; }
   .huelle :global(.z-strahlen) { animation: z-strahlen 40s linear infinite; }
+  .huelle :global(.z-schnell) { animation-duration: 5s; }
+  .huelle :global(.z-schwirr) { animation: z-schwirr 7s ease-in-out infinite; }
+  .huelle :global(.z-anders) { animation-duration: 5s; animation-direction: reverse; }
   .huelle :global(.z-tropf > *) { animation: z-tropf 1.5s ease-in infinite; animation-delay: calc(var(--versatz) * -1); }
   .huelle :global(.z-langsam > *) { animation-duration: 3.2s; }
   .huelle :global(.z-blitz) { animation: z-blitz 5s linear infinite; }
@@ -70,6 +73,7 @@
 
   @keyframes -global-z-stroem { to { transform: translateX(var(--weg)); } }
   @keyframes -global-z-fall { from { transform: translate(var(--fx), var(--fy)); } to { transform: translate(0, 0); } }
+  @keyframes -global-z-schwirr { 0%, 100% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -3px); } }
   @keyframes -global-z-strahlen { to { transform: rotate(360deg); } }
   @keyframes -global-z-tropf {
     from { transform: translateY(-3px); opacity: 0; }

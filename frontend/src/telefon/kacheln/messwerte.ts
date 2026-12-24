@@ -1,8 +1,9 @@
-// Die Werte der Messwert-Kachel (Einstellung "groesse"): Titel, Symbol, Einheit, Verlauf und die
-// kurze Zeile unter dem Wert. Titel und Auswahl stehen im Katalog; hier nur, was die Oberfläche
+// Die Werte des Messwert-Blatts (Auswahl "groesse" der Kachel): Titel, Symbol, Einheit, Verlauf und die
+// kurze Zeile unter dem Wert. Das Bild der Kachel kommt aus kern/kachelwerte.ts. Titel und Auswahl stehen im Katalog; hier nur, was die Oberfläche
 // zusätzlich braucht. Jeder Wert des Katalogs hat genau einen Eintrag.
 import { DRUCK_STABIL_HPA } from "../../kern/grenzen";
 import { telefonKatalog } from "../../kern/gemeinsam";
+import { bewoelkungWort, sichtWort } from "../../kern/worte";
 import { grad, richtungLang, zahl } from "../format";
 import { tempKlasse } from "../mikro/geometrie";
 import type { Kompakt, Stunde } from "../../kern/kompakt";
@@ -28,24 +29,6 @@ export interface Messwert {
   text: (v: number) => string;
   klasse: (v: number) => string;
   zusatz: (d: Kompakt, v: number, eng: boolean) => Zusatz; // eng: in 1x1 und 2x1
-}
-
-/** Sichtweite in Worten (Nebel unter 1 km, Dunst bis 5 km wie in der Wetterbeobachtung). */
-function sichtWort(km: number): string {
-  if (km < 1) return "Nebel";
-  if (km < 5) return "dunstig";
-  if (km < 10) return "mäßige Sicht";
-  return "gute Sicht";
-}
-
-/** Bewölkung in Worten nach Achteln (0 wolkenlos, 1 bis 2 heiter, 3 bis 5 wolkig, 6 bis 7 stark bewölkt, 8 bedeckt). */
-function wolkenWort(prozent: number): string {
-  const achtel = Math.round((prozent / 100) * 8);
-  if (achtel === 0) return "wolkenlos";
-  if (achtel <= 2) return "heiter";
-  if (achtel <= 5) return "wolkig";
-  if (achtel <= 7) return "stark bewölkt";
-  return "bedeckt";
 }
 
 export interface Tendenz {
@@ -152,7 +135,7 @@ const WERTE: Record<string, Eintrag> = {
     stunde: (s) => s.bewoelkung,
     text: ganz,
     klasse: ohne,
-    zusatz: (_, v) => ({ text: wolkenWort(v) }),
+    zusatz: (_, v) => ({ text: bewoelkungWort(v) }),
   },
   regen_heute: {
     kurz: "Regen",

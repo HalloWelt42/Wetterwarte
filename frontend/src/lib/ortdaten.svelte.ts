@@ -19,7 +19,7 @@ interface Basis {
 
 /** Ein Datenbereich. "kompakt/..." ist die gemeinsame Antwort für Zeichnungen (kern/szene.ts); der Teil hinter dem
  *  Strich sagt, wessen Zustand für die Kachel zählt. */
-export type BereichName = "basis" | "warnungen" | "blitze" | "luft" | "pollen" | "kompakt/basis" | "kompakt/warnungen";
+export type BereichName = "basis" | "warnungen" | "blitze" | "luft" | "pollen" | "kompakt/basis" | "kompakt/warnungen" | "kompakt/blitze" | "kompakt/luft" | "kompakt/pollen";
 
 const quelleVon = (bereich: BereichName): string => bereich.split("/")[0];
 const teilVon = (bereich: BereichName): string | undefined => bereich.split("/")[1];

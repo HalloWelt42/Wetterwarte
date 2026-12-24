@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { registry } from "./kacheln/registry";
+  import { registry, untertitel } from "./kacheln/registry";
   import KachelKoerper from "./kacheln/KachelKoerper.svelte";
   import { ui } from "./ui.svelte";
   import { wetter } from "./wetter.svelte";
@@ -20,7 +20,7 @@
   // Ort je Kachel: eigener Ort aus den Einstellungen, sonst der aktive Ort.
   const ort = $derived((conf.ort as string) || wetter.slug);
   const ortName = $derived(orteState.liste.find((o) => o.slug === ort)?.name ?? wetter.ort);
-  const unter = $derived(def?.unter === "ORT" ? ortName : def?.unter);
+  const unter = $derived(untertitel(def, conf, ortName));
   const hilfeThema = $derived(def?.hilfe ?? "kacheln");
 
   function oeffneEinstellungen(): void {

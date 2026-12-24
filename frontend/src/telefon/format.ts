@@ -1,5 +1,6 @@
 // Zahlen und Begriffe für die Telefonansicht: deutsches Komma, kurze Texte.
 export { beaufort, richtung, richtungLang, windWort } from "../kern/wind";
+export { pollenWort, pollenWortKurz, uvWort } from "../kern/worte";
 
 export function zahl(v: number, stellen = 0): string {
   return v.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen, useGrouping: false });
@@ -7,38 +8,6 @@ export function zahl(v: number, stellen = 0): string {
 
 export function grad(v: number): string {
   return `${Math.round(v)}°`;
-}
-
-export function uvWort(uv: number): string {
-  if (uv < 3) return "gering";
-  if (uv < 6) return "mäßig";
-  if (uv < 8) return "hoch";
-  if (uv < 11) return "sehr hoch";
-  return "extrem";
-}
-
-/** DWD-Pollenstufe 0 bis 3 (halbe Schritte) in Worten. */
-export function pollenWort(stufe: number): string {
-  if (stufe < 0) return "keine Angabe";
-  if (stufe < 0.5) return "keine";
-  if (stufe < 1) return "kaum";
-  if (stufe < 1.5) return "gering";
-  if (stufe < 2) return "gering bis mittel";
-  if (stufe < 2.5) return "mittel";
-  if (stufe < 3) return "mittel bis hoch";
-  return "hoch";
-}
-
-/** Kurzes Wort für enge Kacheln (die Zwischenstufen in einem Wort). */
-export function pollenWortKurz(stufe: number): string {
-  if (stufe < 0) return "keine Angabe";
-  if (stufe < 0.5) return "keine";
-  if (stufe < 1) return "kaum";
-  if (stufe < 1.5) return "gering";
-  if (stufe < 2) return "mäßig";
-  if (stufe < 2.5) return "mittel";
-  if (stufe < 3) return "stark";
-  return "hoch";
 }
 
 /** Anzahl Stufenpunkte (0 bis 3) zu einer DWD-Pollenstufe. */

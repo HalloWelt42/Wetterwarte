@@ -44,6 +44,15 @@ Vergangenheit der letzten Minuten und anschließend die **Vorhersage bis +2 Stun
 Knopf hältst du an oder spielst weiter. Die Rohdaten liegen bei uns lokal vor und
 werden selbst gerendert.
 
+Der **Rückblick** reicht so weit zurück, wie Radarbilder gespeichert sind.
+
+## Wolken
+
+Der Schalter **Wolken** legt Satellitenbilder über die Karte, auch nachts. Alle
+zehn Minuten kommt ein neues Bild, der Abspieler zeigt Wolken und Regen zusammen.
+Die Bilder decken Europa ab und reichen bis zum neuesten Satellitenbild, die
+Regenvorhersage läuft danach ohne Wolken weiter.
+
 ## Blitz-Wellen (Simulation)
 
 Optional zeigt die Karte je Blitz ein kurzes **Aufblitzen am Punkt** und eine

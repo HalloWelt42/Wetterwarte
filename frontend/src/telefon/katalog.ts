@@ -33,6 +33,7 @@ import BlitzeKachel from "./kacheln/Blitze.svelte";
 import BlitzeBlatt from "./blaetter/Blitze.svelte";
 import RadarKachel from "./kacheln/Radar.svelte";
 import MonatKachel from "./kacheln/Monat.svelte";
+import KlimaregenKachel from "./kacheln/Klimaregen.svelte";
 import MonatBlatt from "./blaetter/Monat.svelte";
 
 export type BereichName = "basis" | "warnungen" | "blitze" | "luft" | "pollen";
@@ -64,6 +65,7 @@ export const telefonTypen: Record<string, TelefonTyp> = {
   blitze: { komponente: BlitzeKachel, detail: BlitzeBlatt, bereiche: ["blitze"] },
   radar: { komponente: RadarKachel, detail: null, bereiche: [], ziel: "karte" },
   monat: { komponente: MonatKachel, detail: MonatBlatt, bereiche: [] },
+  klimaregen: { komponente: KlimaregenKachel, detail: MonatBlatt, bereiche: [] },
 };
 
 // Wache: jeder Katalogtyp braucht hier einen Eintrag (fällt in der Entwicklung sofort auf).

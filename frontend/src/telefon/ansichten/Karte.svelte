@@ -1,7 +1,7 @@
 <script lang="ts">
   // Karten-Reiter (Entwurf mockups/telefon/radar.html): Karte über die ganze Fläche bis zur Reiterleiste,
-  // zentriert auf den gewählten Ort. Oben Ort und Zeit des gezeigten Radarbilds, rechts je Ebene ein
-  // eigener Schalter, unten die Abspielleiste des Regenradars. MapLibre wird erst hier nachgeladen, damit
+  // zentriert auf den gewählten Ort. Oben Ort und Zeit des gezeigten Bilds, rechts je Ebene ein
+  // eigener Schalter, unten die Abspielleiste für Regen und Wolken. MapLibre wird erst hier nachgeladen, damit
   // die Übersicht ohne Kartenbibliothek startet. In der Karte wird verschoben, deshalb wechselt Wischen
   // hier nicht die Seite (nur die Reiterleiste). Beim Verlassen baut sich alles ab: Takte, Abrufe, Karte.
   import { onMount, tick, untrack } from "svelte";
@@ -13,18 +13,21 @@
   import { uhr } from "../../kern/uhr.svelte";
   import { uhrzeit } from "../../kern/zeit";
   import { ansicht, nachtAktiv, nachtUmschalten, oeffne } from "../ansicht.svelte";
-  import { Abspieler, type Rahmen } from "./karte/abspieler.svelte";
-  import { EBENEN_VON, faerbe, grundKacheln, legeEbenenAn, leseFarben, radarBild, setzeDaten, setzeDetail, setzeGrund, zeige, type Ecken } from "./karte/ebenen";
+  import { deckt, FILM_STUNDEN, type Ecken } from "../../karte/bilder";
+  import { KARTE_DUNKEL, KARTE_HELL } from "../../karte/farben";
+  import { kartenfilm } from "../../karte/kartenfilm.svelte";
+  import { EBENEN_VON, faerbe, grundKacheln, legeEbenenAn, leseFarben, setzeDaten, setzeDetail, setzeGrund, zeige } from "./karte/ebenen";
   import { SCHALTER, kartenWahl, schalte } from "./karte/wahl.svelte";
   import Abspielleiste from "./karte/Abspielleiste.svelte";
 
   const ZOOM = 8; // Umgebung des Orts, rund 150 km breit
+  const ZOOM_WOLKEN = 5.8; // Wolken brauchen den weiteren Blick, rund 700 km breit
+  const NUR_REGEN_MIN = 60; // ohne Wolken beginnt die Zeitleiste eine Stunde vor jetzt
   const MITTE_DEUTSCHLAND: [number, number] = [10.45, 51.16];
   const BLITZE_GRENZE = 20000; // höchstens so viele Blitze der letzten Stunde je Abruf
   const BLITZ_ABSTAND_MS = 5000; // gedrosselt: Verschieben lädt höchstens alle 5 Sekunden
   const BLITZ_TAKT_MS = 60_000;
   const WARN_TAKT_MS = 3 * 60_000;
-  const RADAR_TAKT_MS = 3 * 60_000;
   const WIND_TAKT_MS = 10 * 60_000;
   const WIEDER_DA_TAKT_MS = 10_000; // ohne Verbindung so oft prüfen, ob der Server wieder antwortet
   const OHNE_VERBINDUNG = "Die Karte lädt, sobald die Wetterwarte wieder erreichbar ist.";
@@ -43,22 +46,29 @@
   const lat = $derived(ort?.lat);
   const zone = $derived(ort?.zeitzone ?? "");
   const nacht = $derived(nachtAktiv());
+  const ortszoom = (): number => (kartenWahl.wolken ? ZOOM_WOLKEN : ZOOM);
 
-  // --- Regenradar
-  let ecken = $state.raw<Ecken | null>(null);
-  let radarFehlt = $state(false);
-  const abspieler = new Abspieler((url) => {
-    if (map && ecken) radarBild(map, url, ecken, kartenWahl.radar);
+  // --- Regen und Wolken: Bildlisten, Zeitleiste und Wiedergabe (src/karte/kartenfilm.svelte.ts)
+  const film = kartenfilm({
+    karte: () => (bereit ? map : undefined),
+    wahl: () => ({ regen: kartenWahl.radar, wolken: kartenWahl.wolken, rueckblickMin: kartenWahl.wolken ? FILM_STUNDEN * 60 : NUR_REGEN_MIN }),
+    farben: () => (kartenWahl.dunkel ? KARTE_DUNKEL : KARTE_HELL),
+    eigenerGrund: () => true,
+    ueber: EBENEN_VON.warnungen[0],
+    nacht: () => nacht,
   });
-  const jetztBild = $derived(abspieler.rahmen[abspieler.jetztIndex]);
-  const radarAmOrt = $derived(!ecken || lon === undefined || lat === undefined || (lon >= ecken[0][0] && lon <= ecken[1][0] && lat >= ecken[2][1] && lat <= ecken[0][1]));
-  const radarAlter = $derived(jetztBild ? uhr.jetzt.getTime() - new Date(jetztBild.zeit).getTime() : 0);
-  const frische = $derived(radarAlter > 60 * 60_000 ? "weg" : radarAlter > 25 * 60_000 ? "alt" : "");
+  const abspieler = film.abspieler;
+  const amOrt = (l: { coords: Ecken } | null): boolean => !l || lon === undefined || lat === undefined || deckt(l.coords, lon, lat);
+  const regenDa = $derived(kartenWahl.radar && amOrt(film.radar));
+  const wolkenDa = $derived(kartenWahl.wolken && amOrt(film.wolken));
+  const jetztBild = $derived(abspieler.schritte[abspieler.jetztIndex]);
+  const alter = $derived(jetztBild ? uhr.jetzt.getTime() - new Date(jetztBild.zeit).getTime() : 0);
+  const frische = $derived(alter > 60 * 60_000 ? "weg" : alter > (kartenWahl.radar ? 25 : 45) * 60_000 ? "alt" : "");
   const standText = $derived.by(() => {
-    const b = abspieler.aktuell;
-    if (!radarAmOrt) return "kein Regenradar am Ort";
-    if (b) return `${uhrzeit(b.zeit, zone)} ${b.art === "gemessen" ? "gemessen" : "Vorhersage"}`;
-    return radarFehlt ? "Regenradar nicht erreichbar" : "Regenradar lädt";
+    const s = abspieler.aktuell;
+    if (!regenDa && !wolkenDa) return "keine Bilder für diesen Ort";
+    if (s) return `${uhrzeit(s.zeit, zone)} ${s.art === "gemessen" ? "gemessen" : "Vorhersage"}`;
+    return film.fehlt.regen || film.fehlt.wolken ? "Bilder nicht erreichbar" : "Bilder laden";
   });
 
   /** Abruf mit Abbruch beim Abbau; null bei Fehler oder wenn die Karte inzwischen abgebaut ist. */
@@ -100,7 +110,7 @@
         layers: [{ id: "grund", type: "raster", source: "grund" }],
       },
       center: lon !== undefined && lat !== undefined ? [lon, lat] : MITTE_DEUTSCHLAND,
-      zoom: ort ? ZOOM : 5,
+      zoom: ort ? ortszoom() : 5,
       minZoom: 3, // nach oben ohne Grenze wie die Desktop-Karte: bis auf Straßen und Häuser
       attributionControl: false,
       dragRotate: false,
@@ -139,7 +149,7 @@
       abgebaut = true;
       abmelden();
       abbruch.abort();
-      abspieler.stoppe();
+      bereit = false;
       clearTimeout(blitzNachzug);
       marker?.remove();
       map?.remove();
@@ -156,12 +166,12 @@
     untrack(() => {
       if (!map || !marker) return;
       marker.setLngLat([l, b]).addTo(map);
-      map.flyTo({ center: [l, b], zoom: ZOOM, duration: 800 });
+      map.flyTo({ center: [l, b], zoom: ortszoom(), duration: 800 });
     });
   });
 
   function zumOrt(): void {
-    if (map && lon !== undefined && lat !== undefined) map.flyTo({ center: [lon, lat], zoom: ZOOM, duration: 700 });
+    if (map && lon !== undefined && lat !== undefined) map.flyTo({ center: [lon, lat], zoom: ortszoom(), duration: 700 });
   }
 
   // Farben aus den Variablen der Ansicht (Wechsel zwischen Tag und Nachtbetrieb)
@@ -266,32 +276,6 @@
     };
   });
 
-  // Regenradar: Bildliste alle 3 Minuten auffrischen, der Abspieler tauscht das Bild der Ebene
-  async function ladeRahmen(): Promise<void> {
-    const d = await holeJson<{ data: { coords: Ecken; frames: Rahmen[] } }>("/api/v1/radar/rahmen");
-    if (!map) return;
-    if (!d?.data?.frames?.length) {
-      radarFehlt = !abspieler.rahmen.length;
-      return;
-    }
-    radarFehlt = false;
-    ecken = d.data.coords;
-    abspieler.uebernimm(d.data.frames);
-  }
-
-  $effect(() => {
-    const an = kartenWahl.radar;
-    if (!bereit || !map) return;
-    zeige(map, EBENEN_VON.radar, an);
-    if (!an) return;
-    untrack(() => void ladeRahmen());
-    const takt = setInterval(() => void ladeRahmen(), RADAR_TAKT_MS);
-    return () => {
-      clearInterval(takt);
-      abspieler.stoppe();
-    };
-  });
-
   // Ohne Verbindung war die Kartenbibliothek nicht zu holen. Ein gescheiterter Modulabruf bleibt im Browser
   // gescheitert, darum lädt die Seite neu, sobald der Server wieder antwortet; sie landet wieder auf der Karte.
   $effect(() => {
@@ -317,7 +301,7 @@
 
   <button class="karte-kopf schwebe" onclick={() => oeffne({ art: "orte" })} aria-label="Orte, gewählt {ort?.name ?? 'keiner'}">
     <span class="karte-ort">{ort?.name ?? "Karte"}<i class="fa-solid fa-chevron-down"></i></span>
-    {#if kartenWahl.radar}<span class="karte-stand {radarAmOrt && jetztBild ? frische : 'ohne'}"><span class="frische"></span>{standText}</span>{/if}
+    {#if kartenWahl.radar || kartenWahl.wolken}<span class="karte-stand {(regenDa || wolkenDa) && jetztBild ? frische : 'ohne'}"><span class="frische"></span>{standText}</span>{/if}
   </button>
 
   <div class="karte-knoepfe">
@@ -335,8 +319,8 @@
   </div>
 
   <div class="karte-unten">
-    <p class="quellen"><span>Radar und Warnungen: Deutscher Wetterdienst,</span><span>Karte: OpenStreetMap-Mitwirkende</span></p>
-    {#if kartenWahl.radar && abspieler.rahmen.length}<Abspielleiste {abspieler} {zone} />{/if}
+    <p class="quellen"><span>Regen und Warnungen: Deutscher Wetterdienst,</span>{#if kartenWahl.wolken}<span>Wolken: EUMETSAT,</span>{/if}<span>Karte: OpenStreetMap-Mitwirkende</span></p>
+    {#if abspieler.schritte.length}<Abspielleiste {abspieler} {zone} regen={kartenWahl.radar} />{/if}
   </div>
 </div>
 

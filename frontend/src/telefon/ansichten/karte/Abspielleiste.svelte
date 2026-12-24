@@ -1,15 +1,18 @@
 <script lang="ts">
-  // Abspielleiste des Regenradars (Entwurf mockups/telefon/radar.html): Abspielen, Uhrzeit groß,
-  // Zeitleiste von einer Stunde zurück bis zur Vorhersage +2 h mit Marke jetzt, schmale Legende in mm/h.
+  // Abspielleiste für Regen und Wolken (Entwurf mockups/telefon/radar.html): Abspielen, Uhrzeit groß,
+  // Zeitleiste bis zur Regenvorhersage +2 h mit Marke jetzt, beim Regen eine schmale Legende in mm/h.
   // Ziehen auf der Zeitleiste wählt den Zeitpunkt; Pfeiltasten gehen bildweise.
   import { uhrzeit } from "../../../kern/zeit";
-  import type { Abspieler } from "./abspieler.svelte";
+  import type { Abspieler } from "../../../karte/abspieler.svelte";
+  import { schrittText } from "../../../karte/worte";
 
-  let { abspieler, zone }: { abspieler: Abspieler; zone: string } = $props();
+  let { abspieler, zone, regen }: { abspieler: Abspieler; zone: string; regen: boolean } = $props();
 
   // Regenstufen wie die Karte am Rechner (Farben in --rr1 bis --rr8, nachts nur Rot)
   const STUFEN = ["0,1", "0,5", "1", "2", "5", "10", "20", "40"];
   const MARKEN = [
+    { offset: -180, text: "-3 h" },
+    { offset: -120, text: "-2 h" },
     { offset: -60, text: "-1 h" },
     { offset: 0, text: "jetzt" },
     { offset: 60, text: "+1 h" },
@@ -19,7 +22,7 @@
   let bahn: HTMLDivElement;
   let zieht = false;
 
-  const rahmen = $derived(abspieler.rahmen);
+  const rahmen = $derived(abspieler.schritte);
   const aktuell = $derived(abspieler.aktuell);
   const von = $derived(rahmen[0]?.offset ?? 0);
   const bis = $derived(rahmen.at(-1)?.offset ?? 0);
@@ -27,10 +30,7 @@
   // Marken nur innerhalb der vorhandenen Bilder (5 Minuten Spielraum für die Bildschritte)
   const marken = $derived(MARKEN.filter((m) => m.offset >= von - 5 && m.offset <= bis + 5).map((m) => ({ ...m, lage: lage(m.offset) })));
 
-  const minuten = (n: number): string => (n === 1 ? "1 Minute" : `${n} Minuten`);
-  const unter = $derived(
-    !aktuell ? "" : aktuell.offset === 0 ? "gemessen, jetzt" : aktuell.offset < 0 ? `gemessen, vor ${minuten(-aktuell.offset)}` : `Vorhersage, in ${minuten(aktuell.offset)}`,
-  );
+  const unter = $derived(aktuell ? schrittText(aktuell, zone) : "");
   const zeitText = $derived(aktuell ? uhrzeit(aktuell.zeit, zone) : "");
 
   /** Bild, das der Stelle x auf der Zeitleiste am nächsten liegt. */
@@ -69,7 +69,7 @@
     bind:this={bahn}
     role="slider"
     tabindex="0"
-    aria-label="Zeitpunkt des Radarbilds"
+    aria-label="Zeitpunkt"
     aria-valuemin={0}
     aria-valuemax={Math.max(0, rahmen.length - 1)}
     aria-valuenow={abspieler.index}
@@ -89,13 +89,13 @@
       <span class:jetzt={m.offset === 0} class:links={m.lage < 6} class:rechts={m.lage > 94} style="left: {m.lage}%">{m.text}</span>
     {/each}
   </div>
-  <div class="legende">
+  {#if regen}<div class="legende">
     <span class="legende-titel">mm/h</span>
     <div class="legende-skala">
       <div class="legende-balken">{#each STUFEN as _, i (i)}<span style="background: var(--rr{i + 1})"></span>{/each}</div>
       <div class="legende-werte">{#each STUFEN as s (s)}<span>{s}</span>{/each}</div>
     </div>
-  </div>
+  </div>{/if}
 </div>
 
 <style>

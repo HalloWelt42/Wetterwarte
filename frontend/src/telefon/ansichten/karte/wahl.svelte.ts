@@ -8,12 +8,13 @@ export interface KartenWahl {
   dunkel: boolean; // Grundkarte dunkel, sonst hell
   detail: boolean; // Beschriftung und Straßen als zusätzliche Ebene
   radar: boolean;
+  wolken: boolean;
   wind: boolean;
 }
 
 export type Ebene = keyof KartenWahl;
 
-const STANDARD: KartenWahl = { blitze: true, warnungen: true, dunkel: true, detail: false, radar: true, wind: false };
+const STANDARD: KartenWahl = { blitze: true, warnungen: true, dunkel: true, detail: false, radar: true, wolken: true, wind: false };
 
 /** Schalter am rechten Rand, von oben nach unten. */
 export const SCHALTER: { ebene: Ebene; symbol: string; titel: string }[] = [
@@ -21,7 +22,8 @@ export const SCHALTER: { ebene: Ebene; symbol: string; titel: string }[] = [
   { ebene: "warnungen", symbol: "fa-triangle-exclamation", titel: "Warnungen" },
   { ebene: "dunkel", symbol: "fa-circle-half-stroke", titel: "Dunkle Grundkarte" },
   { ebene: "detail", symbol: "fa-map", titel: "Detailkarte" },
-  { ebene: "radar", symbol: "fa-cloud-rain", titel: "Regenradar" },
+  { ebene: "wolken", symbol: "fa-cloud", titel: "Wolken" },
+  { ebene: "radar", symbol: "fa-cloud-rain", titel: "Regen" },
   { ebene: "wind", symbol: "fa-wind", titel: "Wind" },
 ];
 

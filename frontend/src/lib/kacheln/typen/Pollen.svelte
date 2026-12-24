@@ -1,55 +1,73 @@
 <script lang="ts">
+  // Pollenflug für heute, morgen oder übermorgen; eigene Allergien (Einstellung "allergien") stehen vorn und hinterlegt.
   import type { OrtDaten } from "../../ortdaten.svelte";
-  import { dwdStand } from "../../../kern/zeit";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { pollenwerte, type Pollentag } from "../../../kern/kachelwerte";
+  import { wochentagKurz } from "../../../kern/zeit";
+  import { zeichnePollen } from "../../../zeichnung/pollen";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { conf = {}, daten }: { conf?: Record<string, any>; daten: OrtDaten } = $props();
 
-  const allergien = $derived((conf.allergien as string[]) ?? []);
+  const TAGE: { tag: Pollentag; titel: string; danach: string }[] = [
+    { tag: "heute", titel: "Heute", danach: "morgen" },
+    { tag: "morgen", titel: "Morgen", danach: "danach" },
+    { tag: "uebermorgen", titel: "Übermorgen", danach: "" },
+  ];
 
-  // Pollen (DWD-Gefahrenindex): Tag-Auswahl + nach Belastung sortiert.
-  const pollenDaten = $derived(daten.pollen);
-  let pollenTag = $state<"today" | "tomorrow" | "dayafter">("today");
-  const pollenTage = [
-    { key: "today", label: "Heute" },
-    { key: "tomorrow", label: "Morgen" },
-    { key: "dayafter", label: "Übermorgen" },
-  ] as const;
-  const pollenSortiert = $derived.by(() => {
-    if (!pollenDaten) return [];
-    return Object.values(pollenDaten.arten)
-      .map((a) => ({ icon: a.icon, name: a.name, stufe: a[pollenTag], allergie: allergien.includes(a.name) }))
-      .sort((x, y) => {
-        if (x.allergie !== y.allergie) return x.allergie ? -1 : 1;
-        return y.stufe.value - x.stufe.value;
-      });
-  });
-  function pollenBreite(v: number): number {
-    return v < 0 ? 0 : Math.min((v / 3) * 100, 100);
-  }
+  // In schmalen Kacheln steht statt "Übermorgen" der Wochentag
+  const kuerzel = $derived(daten.kompakt!.tage[2] ? wochentagKurz(daten.kompakt!.tage[2].datum, "UTC") : "Übermorgen");
+
+  let wahl = $state(TAGE[0]);
+  const werte = $derived(pollenwerte(daten.kompakt!, (conf.allergien as string[]) ?? [], wahl.tag));
 </script>
 
-{#if pollenDaten}
-  <div class="pollen-kopf">
-    <span class="pollen-region">{pollenDaten.region.name}{#if pollenDaten.region.partregion_name}&nbsp;<span class="dimm">&middot; {pollenDaten.region.partregion_name}</span>{/if}</span>
-  </div>
-  <div class="pollen-tabs">
-    {#each pollenTage as t}
-      <button class="pollen-tab" class:aktiv={pollenTag === t.key} onclick={() => (pollenTag = t.key)}>{t.label}</button>
+{#if werte.length}
+  <div class="tage" title={daten.kompakt!.pollen?.region}>
+    {#each TAGE as t (t.tag)}
+      <button class:aktiv={wahl.tag === t.tag} aria-pressed={wahl.tag === t.tag} aria-label={t.titel} onclick={() => (wahl = t)}><span class="lang">{t.titel}</span><span class="kurz">{t.tag === "uebermorgen" ? kuerzel : t.titel}</span></button>
     {/each}
   </div>
-  <div class="pollen-liste">
-    {#each pollenSortiert as p}
-      <div class="pollen-zeile" class:allergie={p.allergie} class:hat-last={p.stufe.value > 0} class:viel-last={p.stufe.value >= 2}>
-        <span class="pollen-info"><span class="pollen-emoji">{p.icon}</span><span class="pollen-name">{p.name}</span>{#if p.allergie}<span class="allergie-punkt" title="Deine Allergie">🔴</span>{/if}</span>
-        <span class="pollen-pegel">
-          <span class="pegel-bahn"><span class="pegel-fuell" style="width: {pollenBreite(p.stufe.value)}%; background: {p.stufe.color}"></span></span>
-          <span class="pegel-label" style="color: {p.stufe.color}">{p.stufe.label}</span>
-        </span>
-      </div>
-    {/each}
-  </div>
-  {#if pollenDaten.last_update}<div class="pollen-stand">Stand: {dwdStand(pollenDaten.last_update)}</div>{/if}
+  <Zeichenflaeche ab={[250, 200]} zeichne={(b, h, modus) => zeichnePollen(werte, wahl.danach, b, h, modus)} />
 {:else}
-  <div class="kw-leer"><i class="fa-solid fa-seedling"></i><div>Keine Pollendaten</div></div>
+  <div class="kw-leer"><i class="fa-solid fa-seedling"></i><div>{daten.kompakt!.pollen ? "keine Angabe" : "Pollenflug gibt es nur für Deutschland."}</div></div>
 {/if}
+
+<style>
+  .kurz {
+    display: none;
+  }
+  @container kachel (max-width: 230px) {
+    .lang {
+      display: none;
+    }
+    .kurz {
+      display: inline;
+    }
+  }
+  .tage {
+    display: flex;
+    gap: 2px;
+    margin-bottom: var(--a1);
+  }
+  button {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: var(--r1);
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  .aktiv {
+    background: var(--flaeche-3);
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>
