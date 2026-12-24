@@ -49,14 +49,15 @@ def test_warnquelle_fehlt_ist_nicht_keine_warnung():
     assert k.jetzt is None and k.stunden == []
 
 
-def test_regen_beginn_und_ende():
+def test_regen_beginn_und_ende(monkeypatch):
+    monkeypatch.setattr(kompakt, "jetzt", lambda: datetime(2026, 10, 19, 15, 20, tzinfo=UTC))  # 17:20 Ortszeit
     roh = {"current": {"time": "2026-10-19T17:20"}, "minutely_15": {
         "time": [f"2026-10-19T{h:02d}:{m:02d}" for h in (17, 18, 19) for m in (0, 15, 30, 45)],
         "precipitation": [0, 0, 0.1, 0.4, 0.5, 0.2, 0, 0, 0, 0, 0, 0],
     }}
-    r = kompakt._regen_modell(roh)
+    r = kompakt.regen_kurzfrist(roh, None, "Europe/Berlin")
     # laufende Viertelstunde ist 17:15 (Index 1): trocken, ab 17:30 nass (0,4 mm/h), ab 18:30 trocken
-    assert r.beginn_min == 15 and r.ende_min == 75
+    assert r.beginn_min == 10 and r.ende_min == 70
     assert r.werte[0] == 0 and r.max_mm_h == 2.0
 
 
@@ -80,6 +81,34 @@ def test_regen_aus_dem_radar_geht_vor(monkeypatch):
     assert k.regen is not None and k.regen.quelle == "radar" and k.regen.schritt_min == 5
     assert k.regen.beginn_min == 20 and k.regen.ende_min == 50
     assert k.bereiche["nowcast"].status == "ok"
+
+
+def _mit_radar(monkeypatch, werte):
+    monkeypatch.setattr(kompakt, "jetzt", lambda: JETZT)
+    roh = json.loads((DATEN / "openmeteo_koeln.json").read_text())
+    nowcast = _ok({"basis": JETZT.isoformat(), "versatz_min": list(range(0, 5 * len(werte), 5)), "werte": werte})
+    return kompakt.baue(_ort(), _ok(roh), _ok([]), _fehlt(), _fehlt(), _fehlt(), nowcast)
+
+
+def test_kachel_und_meldung_nennen_denselben_beginn(monkeypatch):
+    # In 30 Minuten fallen nur zwei Schritte (zu kurz), der Regen kommt in 80 Minuten: beide sagen 80
+    k = _mit_radar(monkeypatch, [0.0] * 6 + [0.5] * 2 + [0.0] * 8 + [0.6] * 9)
+    (e,) = [e for e in k.lage if e.art == "niederschlag"]
+    assert k.regen.beginn_min == e.vorlauf_min == 80
+
+
+def test_letzter_schauer_zaehlt_als_regen_jetzt(monkeypatch):
+    # Es regnet noch 10 Minuten, der nächste Regen kommt in 80: die Kachel zeigt jetzt, die Meldung das Nächste
+    k = _mit_radar(monkeypatch, [0.6] * 2 + [0.0] * 14 + [0.6] * 9)
+    (e,) = [e for e in k.lage if e.art == "niederschlag"]
+    assert (k.regen.beginn_min, k.regen.ende_min) == (0, 10)
+    assert not e.laeuft and e.vorlauf_min == 80
+
+
+def test_nur_ein_kurzer_schauer(monkeypatch):
+    k = _mit_radar(monkeypatch, [0.0] * 6 + [0.5] * 2 + [0.0] * 17)
+    assert k.regen.beginn_min is None and k.regen.max_mm_h == 0.5
+    assert kompakt.regen_kachel(k.regen)["text"] == "Kaum Regen in den nächsten 2 Stunden"
 
 
 def test_ohne_radar_zeigt_die_kachel_das_modell():

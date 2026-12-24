@@ -6,6 +6,7 @@ Klassen und Vorlaufstufen kommen aus gemeinsam/meldungen.json."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import groupby
 
 from . import ansagen
 from .schemas.lage import Ereignis, Meldeart, Quelle
@@ -105,21 +106,35 @@ def _niederschlag_stufe(klasse: dict, rate: float) -> int:
     return max(s["stufe"] for s in ansagen.katalog()["niederschlag_stufen"] if rate >= s["ab"])
 
 
+def _nasse_laeufe(schritte: list[Schritt]) -> list[list[Schritt]]:
+    """Zusammenhängende nasse Abschnitte, der früheste zuerst."""
+    return [list(gruppe) for nass, gruppe in groupby(schritte, key=lambda s: s.rate >= NASS_AB) if nass]
+
+
+def naechste_episode(schritte: list[Schritt]) -> list[Schritt] | None:
+    """Erster nasser Abschnitt von mindestens 15 Minuten (ein einzelner Radarpunkt zählt nicht)."""
+    mindestens = timedelta(minutes=EPISODE_MIN)
+    return next((lauf for lauf in _nasse_laeufe(schritte) if lauf[-1].ende - lauf[0].beginn >= mindestens), None)
+
+
+def regen_zeiten(schritte: list[Schritt], jetzt: datetime) -> tuple[datetime, datetime] | None:
+    """Beginn und Ende des Regens für die Anzeige: was gerade fällt, zählt sofort, was kommt, erst als Episode.
+    So nennt die Anzeige denselben Beginn wie die Meldung."""
+    laeufe = _nasse_laeufe(schritte)
+    laeuft = bool(laeufe) and laeufe[0][0].beginn <= jetzt
+    lauf = laeufe[0] if laeuft else naechste_episode(schritte)
+    return (lauf[0].beginn, lauf[-1].ende) if lauf else None
+
+
 def niederschlag(schritte: list[Schritt], basis: dict | None, tz: str, jetzt: datetime) -> Ereignis | None:
-    """Nächste Niederschlagsepisode: mindestens 15 Minuten am Stück nass. Regnet es schon, läuft sie."""
-    i = 0
-    while i < len(schritte):
-        if schritte[i].rate < NASS_AB:
-            i += 1
-            continue
-        j = i
-        while j < len(schritte) and schritte[j].rate >= NASS_AB:
-            j += 1
-        episode = schritte[i:j]
-        if (episode[-1].ende - episode[0].beginn) >= timedelta(minutes=EPISODE_MIN):
-            return _niederschlag_ereignis(episode, basis, tz, jetzt)
-        i = j
-    return None
+    """Nächste Niederschlagsepisode; regnet es schon, läuft sie."""
+    episode = naechste_episode(schritte)
+    return _niederschlag_ereignis(episode, basis, tz, jetzt) if episode else None
+
+
+def verlauf_bis_horizont(basis: dict | None, nowcast: dict | None, tz: str, jetzt: datetime) -> list[Schritt]:
+    """Niederschlagsverlauf so weit, wie Meldungen vorausschauen (horizont_min der Art Niederschlag)."""
+    return niederschlagsverlauf(basis, nowcast, tz, jetzt, _art("niederschlag")["horizont_min"])
 
 
 def _niederschlag_ereignis(episode: list[Schritt], basis: dict | None, tz: str, jetzt: datetime) -> Ereignis:
@@ -274,7 +289,7 @@ def ermittle(basis: dict | None, nowcast: dict | None, warnliste: list[dict] | N
              tz: str, jetzt: datetime) -> list[Ereignis]:
     """Alle Ereignisse am Ort, höchste Stufe zuerst. Heute und morgen gelten in der Zeitzone des Orts."""
     jetzt = jetzt.astimezone(zone(tz))
-    schritte = niederschlagsverlauf(basis, nowcast, tz, jetzt, _art("niederschlag")["horizont_min"])
+    schritte = verlauf_bis_horizont(basis, nowcast, tz, jetzt)
     kandidaten = [
         niederschlag(schritte, basis, tz, jetzt),
         gewitter(basis, tz, jetzt),

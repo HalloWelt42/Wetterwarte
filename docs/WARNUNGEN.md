@@ -53,6 +53,10 @@ Regeln, die für alle gelten:
   wenn es mindestens 15 Minuten am Stück nass ist (ab 0,2 mm/h), damit ein einzelner Radarpunkt nicht meldet.
 - **Radar vor Modell.** Liegt der Ort im Radargebiet und ist der Nowcast frisch, gilt er für die ersten zwei
   Stunden, auch wenn das Modell anderes sagt. Ohne Radar (Ausland, Ausfall) zählt nur das Modell.
+- **Eine Zeit für alle.** Kachel, Hinweis oben und Stunden nennen denselben Regenbeginn: Der Server rechnet Beginn
+  und Ende für die Kurzfrist aus demselben Verlauf wie die Meldung (`lage.regen_zeiten`), das Telefon fragt überall
+  `regenAb` (`telefon/rechnen.ts`). Reihenfolge: was gerade fällt, die nächste Episode (6 Stunden), danach die
+  Stundenvorhersage ab 50 % oder 0,2 mm.
 - **Läuft schon.** Regnet es gerade, ist die Episode "laufend" und wird nicht angekündigt; danach beginnt die
   nächste Episode neu.
 - **Vorlaufstufen.** Niederschlag 360, 180, 120, 60, 30, 15 Minuten; Gewitter 180, 60, 15; Wind 360, 120, 30.

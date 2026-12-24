@@ -7,7 +7,7 @@
   import { zustandText } from "../../kern/wetterbild";
   import { beaufort, grad, uvWort, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { regenAb } from "../rechnen";
+  import { beginnZeit, regenHeute } from "../rechnen";
   import Linie from "../mikro/Linie.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   import Symbol from "../Symbol.svelte";
@@ -26,11 +26,7 @@
   const mm = (v: number) => zahl(v, v > 0 && v < 10 ? 1 : 0);
   const anteil = (v: number) => (t ? Math.min(100, Math.max(0, ((v - t.tief) / (t.hoch - t.tief || 1)) * 100)) : 0);
 
-  // Regen heute: erste nennenswerte Stunde des Tages (gleiche Schwelle wie die Kacheln)
-  const regen = $derived.by(() => {
-    const s = regenAb(daten);
-    return s && t && kalendertag(s.zeit, zone) === t.datum ? s : null;
-  });
+  const regen = $derived(regenHeute(daten));
   // Zeile unter dem Untergang: Restzeit hell, sonst der Aufgang des Tages
   const sonneText = $derived.by(() => {
     if (!t?.sonnenaufgang || !t.sonnenuntergang) return "";
@@ -93,7 +89,7 @@
         <div class="wg-kopf"><i class="fa-solid fa-umbrella"></i>Regen</div>
         <div class="wg-wert">{mm(t.regen_mm)}<small>mm</small></div>
         <div class="wg-unter">
-          {#if t.regen_wahrsch !== null}{zahl(t.regen_wahrsch)}&nbsp;%{:else}Wahrscheinlichkeit unbekannt{/if}{#if regen}, ab <b>{stunde(regen.zeit, zone)} Uhr</b>{/if}
+          {#if t.regen_wahrsch !== null}{zahl(t.regen_wahrsch)}&nbsp;%{:else}Wahrscheinlichkeit unbekannt{/if}{#if regen}, {#if regen.jetzt}<b>jetzt</b>{:else}ab <b>{beginnZeit(regen, zone)} Uhr</b>{/if}{/if}
         </div>
       </div>
       <div class="wg">

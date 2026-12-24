@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { kalendertag, stunde } from "../../kern/zeit";
+  import { kalendertag } from "../../kern/zeit";
   // Regen: Kurzfrist für rund 2 Stunden (mm/h, Radar vor Modell). 1x1 ein Satz ("beginnt in" 25 "Minuten",
   // "regnet noch", "trocken bis 17 Uhr"; die Einheit steht ausgeschrieben in eigener Zeile), 2x1 Satz und
   // Säulen, 3x1 zusätzlich Achse jetzt, +1 h, +2 h. Bleibt es 2 Stunden trocken, sagt die Stundenvorhersage,
-  // bis wann.
+  // bis wann. Beginnzeiten kommen immer aus regenAb (rechnen.ts), damit alle Kacheln dasselbe sagen.
   import type { KachelProps } from "../kachelprops";
   import { form } from "../kachelprops";
   import { zahl } from "../format";
-  import { regenAb, regenAbText } from "../rechnen";
-  import type { Stunde } from "../typen";
+  import { beginnZeit, kaumRegen, regenAb, regenAbText, volleStunde, type Regenbeginn } from "../rechnen";
   import KKopf from "../KKopf.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   
@@ -18,24 +17,22 @@
   type Lage =
     | { art: "regnet"; ende: number | null }
     | { art: "beginnt"; min: number }
-    | { art: "trocken-bis"; s: Stunde; morgen: boolean }
-    | { art: "trocken-2h" } // die Stunden melden Regen schon in den 2 Stunden, die Kurzfrist nicht
+    | { art: "trocken-bis"; ab: Regenbeginn; morgen: boolean }
     | { art: "trocken-24h" };
 
   const f = $derived(form(kachel));
   const r = $derived(daten.regen);
-  const bezug = $derived(daten.jetzt?.zeit ?? daten.zeit);
   const lage = $derived.by((): Lage | null => {
     if (!r) return null;
     if (r.beginn_min === 0) return { art: "regnet", ende: r.ende_min };
     if (r.beginn_min !== null) return { art: "beginnt", min: r.beginn_min };
-    const s = regenAb(daten);
-    if (!s) return { art: "trocken-24h" };
-    if (Date.parse(s.zeit) < Date.parse(bezug) + (r.werte.length * r.schritt_min - 1) * 60_000) return { art: "trocken-2h" };
-    return { art: "trocken-bis", s, morgen: kalendertag(s.zeit, zone) !== kalendertag(bezug, zone) };
+    const ab = regenAb(daten);
+    if (!ab) return { art: "trocken-24h" };
+    return { art: "trocken-bis", ab, morgen: kalendertag(ab.zeit, zone) !== kalendertag(daten.zeit, zone) };
   });
   // 1x1: Einheit in eigener Zeile statt abgekürzt neben der Zahl
   const klein = $derived(f === "1x1");
+  const kaum = $derived(r !== null && kaumRegen(r)); // ein paar nasse Minuten, kein richtiger Regen
   const spitze = $derived(r ? zahl(r.max_mm_h, r.max_mm_h < 10 ? 1 : 0) : "");
 
   /** Stärke in Worten (leicht unter 2,5 mm/h, mäßig bis 10, darüber kräftig). */
@@ -72,25 +69,25 @@
       </div>
     {/if}
   {:else if lage?.art === "trocken-bis"}
-    {@const menge = lage.s.regen_wahrsch !== null ? `${zahl(lage.s.regen_wahrsch)} %` : `${zahl(lage.s.regen_mm, 1)} mm`}
+    {@const zeit = beginnZeit(lage.ab, zone)}
+    {@const uhr = volleStunde(lage.ab, zone) ? "Uhr" : ""}
     {#if lage.morgen && f === "1x1"}
       <!-- 1x1 hat für "trocken bis morgen" keinen Platz: "morgen ab 7 Uhr" sagt dasselbe -->
       <div class="vor">morgen ab</div>
-      <div class="wert {klasse} c-regen"><b>{stunde(lage.s.zeit, zone)}</b><small>Uhr</small></div>
-      <div class="unter entbehrlich"><b>{menge}</b> Regen</div>
+      <div class="wert {klasse} c-regen"><b>{zeit}</b><small>{uhr}</small></div>
+      <div class="unter entbehrlich">{#if lage.ab.prozent !== null}<b>{zahl(lage.ab.prozent)} %</b> {/if}Regen</div>
     {:else}
-      <div class="vor">trocken bis{lage.morgen ? " morgen" : ""}</div>
-      <div class="wert {klasse} c-regen"><b>{stunde(lage.s.zeit, zone)}</b><small>Uhr</small></div>
-      <div class="unter entbehrlich">dann <b>{menge}</b></div>
+      <div class="vor">{kaum && klein ? "Regen ab" : `${kaum ? "kaum Regen" : "trocken"} bis`}{lage.morgen ? " morgen" : ""}</div>
+      <div class="wert {klasse} c-regen"><b>{zeit}</b><small>{uhr}</small></div>
+      <div class="unter entbehrlich">dann <b>{lage.ab.prozent !== null ? `${zahl(lage.ab.prozent)} %` : "Regen"}</b></div>
     {/if}
   {:else if lage}
-    <div class="vor">kein Regen in</div>
+    <div class="vor">{kaum ? (klein ? "kaum Regen" : "kaum Regen in") : "kein Regen in"}</div>
     {#if klein}
-      <div class="wert {klasse} c-regen"><b>{lage.art === "trocken-2h" ? 2 : 24}</b></div>
+      <div class="wert {klasse} c-regen"><b>24</b></div>
       <div class="unter">Stunden</div>
     {:else}
-      <div class="wert {klasse} c-regen"><b>{lage.art === "trocken-2h" ? 2 : 24}</b><small>Stunden</small></div>
-      {#if lage.art === "trocken-2h"}<div class="unter entbehrlich">dann möglich</div>{/if}
+      <div class="wert {klasse} c-regen"><b>24</b><small>Stunden</small></div>
     {/if}
   {/if}
 {/snippet}
@@ -109,7 +106,7 @@
     <div class="k-block" class:breit={f === "3x1"}>{@render satz("halb")}</div>
     <div class="saeulen">
       <Saeulen werte={r.werte} max={2} achse={f === "3x1" ? ["jetzt", "+1 h", "+2 h"] : []} />
-      {#if r.beginn_min === null}
+      {#if r.beginn_min === null && !kaum}
         <div class="im-feld" class:mit-achse={f === "3x1"} class:entbehrlich={f === "2x1"}>{f === "3x1" ? "kein Regen in 2 Stunden" : "kein Regen"}</div>
       {/if}
     </div>

@@ -4,7 +4,9 @@
 sie um. `lade` holt die Bereiche über den Wetterdienst und ruft `baue` auf."""
 
 import asyncio
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from typing import Literal
 
 from . import lage, wetterdienst
 from .bereiche import Ergebnis
@@ -33,7 +35,7 @@ from .zeit import jetzt, lokal, zone
 ZURUECK_H = 6
 VORAUS_H = 48
 REGEN_SCHRITTE = 8  # 2 Stunden in Viertelstunden
-REGEN_SCHWELLE = 0.2  # mm/h, darunter gilt es als trocken
+REGEN_RUNDUNG_MIN = 5  # Beginn und Ende auf 5 Minuten, genauer ist die Vorhersage nicht
 RADAR_SCHRITT_MIN = 5
 RADAR_MINDESTENS = 12  # mindestens eine Stunde Radar, sonst zeigt die Kachel das Modell
 
@@ -154,32 +156,25 @@ def _tage(d: dict, tz: str, h: dict) -> list[Tag]:
     return tage
 
 
-def _regen_aus(werte: list[float], schritt_min: int, quelle: str) -> Regen:
-    nass = [w >= REGEN_SCHWELLE for w in werte]
-    beginn = nass.index(True) if True in nass else None
-    ende = None
-    if beginn is not None and False in nass[beginn:]:
-        ende = beginn + nass[beginn:].index(False)
-    return Regen(
-        schritt_min=schritt_min,
-        werte=[round(w, 2) for w in werte],
-        beginn_min=beginn * schritt_min if beginn is not None else None,
-        ende_min=ende * schritt_min if ende is not None else None,
-        max_mm_h=round(max(werte, default=0.0), 2),
-        quelle=quelle,  # type: ignore[arg-type]
-    )
+@dataclass(frozen=True)
+class _Reihe:
+    """Säulen der Kurzfrist: Raten in mm/h ab dem laufenden Schritt."""
+
+    werte: list[float]
+    schritt_min: int
+    quelle: Literal["modell", "radar"]
 
 
-def _regen_modell(roh: dict) -> Regen | None:
+def _reihe_modell(roh: dict) -> _Reihe | None:
     mm = roh.get("minutely_15") or {}
     if not mm.get("time"):
         return None
     i = viertel_index(mm["time"], roh["current"]["time"])
     werte = [_zahl(w) * 4 for w in mm["precipitation"][i : i + REGEN_SCHRITTE]]  # mm je 15 min -> mm/h
-    return _regen_aus(werte, 15, "modell")
+    return _Reihe(werte, 15, "modell")
 
 
-def _regen_radar(nowcast: dict) -> Regen | None:
+def _reihe_radar(nowcast: dict) -> _Reihe | None:
     """Radar-Nowcast ab dem laufenden 5-Minuten-Schritt; zu kurz oder lückenhaft: None (dann das Modell)."""
     basis, werte = datetime.fromisoformat(nowcast["basis"]), []
     for versatz, rate in zip(nowcast["versatz_min"], nowcast["werte"], strict=False):
@@ -188,13 +183,36 @@ def _regen_radar(nowcast: dict) -> Regen | None:
         if rate is None:
             break
         werte.append(float(rate))
-    return _regen_aus(werte, RADAR_SCHRITT_MIN, "radar") if len(werte) >= RADAR_MINDESTENS else None
+    return _Reihe(werte, RADAR_SCHRITT_MIN, "radar") if len(werte) >= RADAR_MINDESTENS else None
 
 
-def regen_kurzfrist(roh: dict | None, nowcast: dict | None) -> Regen | None:
-    """Regen der nächsten rund zwei Stunden, Radar vor Modell. Eine Wahrheit für Telefon, Desktop-Kachel und die
-    Lage (lage.py liest dieselben Quellen in derselben Reihenfolge)."""
-    return (_regen_radar(nowcast) if nowcast else None) or (_regen_modell(roh) if roh else None)
+def regen_kurzfrist(roh: dict | None, nowcast: dict | None, tz: str) -> Regen | None:
+    """Regen der nächsten rund zwei Stunden, Radar vor Modell, für Telefon und Desktop-Kachel. Beginn und Ende
+    kommen aus demselben Verlauf wie die Meldung (lage.regen_zeiten), damit beide dieselbe Zeit nennen."""
+    reihe = (_reihe_radar(nowcast) if nowcast else None) or (_reihe_modell(roh) if roh else None)
+    if reihe is None:
+        return None
+    ab = jetzt()
+    zeiten = lage.regen_zeiten(lage.verlauf_bis_horizont(roh, nowcast, tz, ab), ab)
+    fenster = timedelta(minutes=len(reihe.werte) * reihe.schritt_min)
+
+    def minuten(zeitpunkt: datetime) -> int | None:
+        """Gerundete Minuten bis dahin; None, wenn es hinter den Säulen liegt."""
+        abstand = zeitpunkt - ab
+        if abstand >= fenster:
+            return None
+        gerundet = REGEN_RUNDUNG_MIN * round(abstand.total_seconds() / 60 / REGEN_RUNDUNG_MIN)
+        return max(REGEN_RUNDUNG_MIN, gerundet) if abstand > timedelta() else 0
+
+    beginn = minuten(zeiten[0]) if zeiten else None
+    return Regen(
+        schritt_min=reihe.schritt_min,
+        werte=[round(w, 2) for w in reihe.werte],
+        beginn_min=beginn,
+        ende_min=minuten(zeiten[1]) if zeiten and beginn is not None else None,
+        max_mm_h=round(max(reihe.werte, default=0.0), 2),
+        quelle=reihe.quelle,
+    )
 
 
 def regen_kachel(r: Regen | None) -> dict | None:
@@ -207,6 +225,8 @@ def regen_kachel(r: Regen | None) -> dict | None:
         text = "Regen jetzt"
     elif r.beginn_min is not None:
         text = f"Regen in {r.beginn_min} Minuten"
+    elif hoechst >= lage.NASS_AB:
+        text = "Kaum Regen in der nächsten Stunde" if stunden <= 1 else f"Kaum Regen in den nächsten {stunden} Stunden"
     else:
         text = "Kein Regen in der nächsten Stunde" if stunden <= 1 else f"Kein Regen in den nächsten {stunden} Stunden"
     return {
@@ -282,7 +302,7 @@ def baue(
         jetzt_wert = _jetzt(roh, tz, h, i)
         stunden, idx = _stunden(h, tz, i)
         tage = _tage(roh["daily"], tz, h)
-    regen = regen_kurzfrist(roh, nowcast.wert)
+    regen = regen_kurzfrist(roh, nowcast.wert, tz)
     return Kompakt(
         ort=KOrt(slug=o.slug, name=o.name, region=o.region, lat=o.lat, lon=o.lon, zeitzone=tz),
         zeit=jetzt(),

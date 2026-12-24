@@ -86,7 +86,7 @@ class Regen(BaseModel):
 
     schritt_min: int = 15
     werte: list[float]
-    beginn_min: int | None  # Minuten bis Regen (0 = regnet), None = trocken
+    beginn_min: int | None  # Minuten bis Regen (0 = regnet), None = keiner oder unter 15 Minuten am Stück
     ende_min: int | None  # Minuten bis Regenende innerhalb der 2 Stunden
     max_mm_h: float
     quelle: Literal["modell", "radar"] = "modell"

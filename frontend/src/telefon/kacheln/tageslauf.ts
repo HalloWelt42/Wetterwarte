@@ -10,11 +10,6 @@ export function stundenHeute(d: Kompakt, zone: string): { s: Stunde; i: number }
   return d.stunden.map((s, i) => ({ s, i })).filter(({ s }) => kalendertag(s.zeit, zone) === heute);
 }
 
-/** Anzahl der kommenden Stunden (ab der laufenden), die noch zu heute gehören. */
-export function restStundenHeute(d: Kompakt, zone: string): number {
-  return stundenHeute(d, zone).filter(({ i }) => i >= d.jetzt_index).length;
-}
-
 export interface Sonnenereignis {
   art: "auf" | "unter";
   zeit: string;

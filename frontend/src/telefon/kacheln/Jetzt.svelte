@@ -5,8 +5,7 @@
   import { zustandText } from "../../kern/wetterbild";
   import { grad, richtung, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { heute, regenAb } from "../rechnen";
-  import { stunde } from "../../kern/zeit";
+  import { beginnZeit, heute, regenAb, volleStunde } from "../rechnen";
   import KKopf from "../KKopf.svelte";
   import Symbol from "../Symbol.svelte";
 
@@ -56,7 +55,7 @@
     <div class="k-block ans-ende liste-klein">
       <div><i class="fa-solid fa-droplet"></i><b>{zahl(j.feuchte)} %</b></div>
       <div><i class="fa-solid fa-wind"></i><b>{zahl(j.wind)}</b> km/h {richtung(j.wind_grad)}</div>
-      {#if regen}<div><i class="fa-solid fa-umbrella"></i><b>{zahl(regen.regen_wahrsch ?? 0)} %</b> ab {stunde(regen.zeit, zone)}</div>{/if}
+      {#if regen}<div><i class="fa-solid fa-umbrella"></i>{#if regen.jetzt}<b>jetzt</b>{:else if regen.prozent !== null && volleStunde(regen, zone)}<b>{zahl(regen.prozent)} %</b> ab {beginnZeit(regen, zone)}{:else}<b>ab {beginnZeit(regen, zone)}</b>{/if}</div>{/if}
     </div>
   </div>
   <div class="zustand">{zustandText(j.code)}</div>

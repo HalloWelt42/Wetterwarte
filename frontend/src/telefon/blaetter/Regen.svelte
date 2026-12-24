@@ -1,10 +1,10 @@
 <script lang="ts">
   // Blatt Regen: Satz zu den nächsten 2 Stunden, Säulen je Viertelstunde mit Achse, Hinweis zur
-  // Quelle (Kurzfristvorhersage aus dem Wettermodell), danach der Regen der nächsten Stunden.
+  // Quelle (Radar, sonst Wettermodell), danach der Regen der nächsten Stunden.
   import type { KachelProps } from "../kachelprops";
   import { uhrzeit } from "../../kern/zeit";
   import { zahl } from "../format";
-  import { regenAb } from "../rechnen";
+  import { beginnZeit, kaumRegen, regenAb } from "../rechnen";
   import { zeige } from "../ansicht.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   import Symbol from "../Symbol.svelte";
@@ -20,8 +20,8 @@
 
   const r = $derived(daten.regen);
   const j = $derived(daten.jetzt);
-  // Die Viertelstunden beginnen mit der laufenden Viertelstunde der aktuellen Werte
-  const start = $derived(new Date(j?.zeit ?? daten.zeit).getTime());
+  // Beginn und Ende zählen ab dem Zeitpunkt der Antwort
+  const start = $derived(new Date(daten.zeit).getTime());
   const nach = (min: number) => new Date(start + min * 60_000).toISOString();
   const heute = $derived(kalendertag(daten.zeit, zone));
   const mm = (v: number) => zahl(v, v > 0 && v < 10 ? 1 : 0);
@@ -32,12 +32,14 @@
   const restHeute = $derived(
     daten.stunden.slice(daten.jetzt_index).filter((s) => kalendertag(s.zeit, zone) === heute).reduce((a, s) => a + s.regen_mm, 0),
   );
-  // Regen nach den 2 Stunden der Kurzfristvorhersage (gleiche Schwelle wie die Kacheln)
-  const spaeter = $derived(regenAb({ ...daten, jetzt_index: daten.jetzt_index + 2 }));
+  const kaum = $derived(r !== null && kaumRegen(r));
+  const radar = $derived(r?.quelle === "radar");
+  // Der nächste Regenbeginn, gleiche Antwort wie die Kacheln
+  const naechster = $derived(regenAb(daten));
   const spaeterWann = $derived.by(() => {
-    if (!spaeter) return "";
-    const tag = tagNah(kalendertag(spaeter.zeit, zone), heute);
-    return `${tag === "heute" ? "" : `${tag} `}${uhrzeit(spaeter.zeit, zone)} Uhr`;
+    if (!naechster) return "";
+    const tag = tagNah(kalendertag(naechster.zeit, zone), heute);
+    return `${tag === "heute" ? "" : `${tag} `}${beginnZeit(naechster, zone)} Uhr`;
   });
   const ende = $derived(Math.min(daten.stunden.length, daten.jetzt_index + 14));
 </script>
@@ -61,15 +63,15 @@
             <div class="held-satz">Es regnet die nächsten 2 Stunden</div>
           {/if}
         {:else if r.beginn_min !== null}
-          <div class="riesen-zahl c-regen">{uhrzeit(nach(r.beginn_min), zone)}<small>Uhr</small></div>
+          <div class="riesen-zahl c-regen">{uhrzeit(naechster?.zeit ?? nach(r.beginn_min), zone)}<small>Uhr</small></div>
           <div class="held-satz">Regenbeginn in {dauerLang(r.beginn_min * 60)}</div>
         {:else}
-          <div class="riesen-zahl mittel">trocken</div>
+          <div class="riesen-zahl mittel">{kaum ? "kaum Regen" : "trocken"}</div>
           <div class="held-satz">in den nächsten 2 Stunden</div>
         {/if}
         <div class="held-unter">
           {#if r.beginn_min === null}
-            {#if spaeter}Danach Regen ab <b>{spaeterWann}</b>{#if spaeter.regen_wahrsch !== null}, {zahl(spaeter.regen_wahrsch)}&nbsp;%{/if}.
+            {#if naechster}Danach Regen ab <b>{spaeterWann}</b>{#if naechster.prozent !== null}, {zahl(naechster.prozent)}&nbsp;%{/if}.
             {:else}Auch danach ist in den nächsten 24 Stunden kein Regen in Sicht.{/if}
           {:else}
             Höchstens <b>{zahl(r.max_mm_h, 1)} mm/h</b>, {regenStaerke(r.max_mm_h)}.
@@ -93,7 +95,7 @@
         {#if r.max_mm_h > 0 && iMax >= 0}
           Höchstens <b>{zahl(r.max_mm_h, 1)} mm/h</b> gegen {uhrzeit(nach(iMax * r.schritt_min), zone)} Uhr, das ist {regenStaerke(r.max_mm_h)}.
         {:else}
-          In den nächsten 2 Stunden fällt nach dem Modell kein Regen.
+          In den nächsten 2 Stunden fällt kein Regen.
         {/if}
         Danach gilt die Stundenvorhersage, unten nach Tagen.
       </div>
@@ -107,7 +109,7 @@
     <div class="zeilen">
       <div class="zeile">
         <span class="sym"><i class="fa-solid fa-chart-column"></i></span>
-        <div class="haupt"><b>Kurzfristvorhersage aus dem Wettermodell</b><small>in Viertelstunden für 2 Stunden, danach die Stundenvorhersage</small></div>
+        <div class="haupt"><b>Kurzfristvorhersage aus dem {radar ? "Regenradar" : "Wettermodell"}</b><small>{radar ? "alle 5 Minuten" : "in Viertelstunden"} für 2 Stunden, danach die Stundenvorhersage</small></div>
       </div>
       <details class="auf erkl">
         <summary><i class="fa-solid fa-circle-info"></i><span>{erklaerung.kurzfrist.titel}</span><i class="fa-solid fa-chevron-down"></i></summary>

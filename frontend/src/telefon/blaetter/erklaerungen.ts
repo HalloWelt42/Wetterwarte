@@ -43,7 +43,7 @@ export const erklaerung = {
   },
   kurzfrist: {
     titel: "Kurzfristvorhersage",
-    text: `${begriffe.nowcast} Das Wettermodell rechnet die nächsten 2 Stunden in Viertelstunden, danach gilt die Stundenvorhersage.`,
+    text: `${begriffe.nowcast} Wo das Regenradar hinreicht, zählt es alle 5 Minuten, sonst rechnet das Wettermodell in Viertelstunden. Nach 2 Stunden gilt die Stundenvorhersage.`,
   },
   tagesband: {
     titel: "Was zeigt der Balken?",

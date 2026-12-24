@@ -4,12 +4,12 @@
   import type { KachelProps } from "../kachelprops";
   import { form } from "../kachelprops";
   import { uhr } from "../../kern/uhr.svelte";
-  import { stunde, teile, uhrzeit, wochentagKurz } from "../../kern/zeit";
+  import { teile, uhrzeit, wochentagKurz } from "../../kern/zeit";
   import { grad, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { regenAb } from "../rechnen";
+  import { beginnZeit, regenHeute } from "../rechnen";
   import KKopf from "../KKopf.svelte";
-  import { naechstesSonnenereignis, restStundenHeute } from "./tageslauf";
+  import { naechstesSonnenereignis } from "./tageslauf";
 
   let { kachel, daten, zone }: KachelProps = $props();
 
@@ -23,8 +23,7 @@
     const p = ((temp - tag.tief) / (tag.hoch - tag.tief || 1)) * 100;
     return Math.min(100, Math.max(0, p));
   });
-  const regen = $derived(regenAb(daten, restStundenHeute(daten, zone)));
-  const regenJetzt = $derived(regen === daten.stunden[daten.jetzt_index]);
+  const regen = $derived(regenHeute(daten));
   const sonne = $derived(naechstesSonnenereignis(daten, uhr.jetzt));
   const sonneText = $derived(sonne ? `${sonne.art === "unter" ? "bis" : "ab"} ${uhrzeit(sonne.zeit, zone)}` : "");
   const datum = $derived.by(() => {
@@ -39,8 +38,8 @@
     {#if !regen}
       heute trocken
     {:else}
-      <b>{regen.regen_wahrsch !== null ? `${zahl(regen.regen_wahrsch)} %` : `${zahl(regen.regen_mm, 1)} mm`}</b>
-      {regenJetzt ? "jetzt" : `ab ${stunde(regen.zeit, zone)} Uhr`}
+      <b>{regen.prozent !== null ? `${zahl(regen.prozent)} %` : "Regen"}</b>
+      {regen.jetzt ? "jetzt" : `ab ${beginnZeit(regen, zone)} Uhr`}
     {/if}
   </span>
 {/snippet}

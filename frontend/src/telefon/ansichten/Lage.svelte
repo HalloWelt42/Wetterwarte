@@ -8,6 +8,7 @@
   import { grad, richtung } from "../format";
   import { warnZeitraum } from "../kacheln/warnzeit";
   import { tempVar } from "../mikro/geometrie";
+  import { hinweisUnter } from "../rechnen";
   import { standVon } from "../wetter.svelte";
   import { wischen } from "../wischen";
   import { lagebild, type Teil } from "../lage/lagebild";
@@ -61,7 +62,7 @@
         {#if naechstes}
           <button class="zeile ruhig" onclick={() => oeffne({ art: "lage" })}>
             <span class="stufe-marke"><i class="fa-solid {lageSymbol}"></i></span>
-            <span class="zeile-txt"><b>{naechstes.titel}</b><span>Was kommt</span></span>
+            <span class="zeile-txt"><b>{naechstes.titel}</b><span>{hinweisUnter(d, naechstes)}</span></span>
             <i class="fa-solid fa-chevron-right pfeil"></i>
           </button>
         {/if}

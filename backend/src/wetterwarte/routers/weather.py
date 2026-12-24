@@ -39,7 +39,7 @@ async def _darstellung_basis(o, roh: dict | None) -> dict | None:
     if not roh:
         return None
     nowcast = await wetterdienst.nowcast(o)
-    return {**openmeteo.darstellung(roh, o.name, o.region, o.lat, o.lon), "nowcast": kompakt.regen_kachel(kompakt.regen_kurzfrist(roh, nowcast.wert))}
+    return {**openmeteo.darstellung(roh, o.name, o.region, o.lat, o.lon), "nowcast": kompakt.regen_kachel(kompakt.regen_kurzfrist(roh, nowcast.wert, o.zeitzone))}
 
 
 def _darstellung_blitze(roh: dict | None) -> dict | None:

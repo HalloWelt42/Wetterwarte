@@ -8,6 +8,7 @@
   import { oeffne } from "./ansicht.svelte";
   import type { Kompakt } from "./typen";
   import { meldekatalog } from "../kern/gemeinsam";
+  import { hinweisUnter } from "./rechnen";
 
   let { daten }: { daten: Kompakt } = $props();
 
@@ -44,7 +45,7 @@
     <span class="stufe-marke"><i class="fa-solid {symbol}"></i></span>
     <div class="wb-txt">
       <div class="wb-titel">{naechstes.titel}</div>
-      <div class="wb-zeit">Was kommt</div>
+      <div class="wb-zeit">{hinweisUnter(daten, naechstes)}</div>
     </div>
   </button>
 {/if}
@@ -59,6 +60,10 @@
   .warnband.lage.stufe-2 :global(.stufe-marke) {
     background: var(--flaeche-3);
     color: var(--text);
+  }
+  /* Die Zeitangabe steht hinten: lieber umbrechen als abschneiden */
+  .warnband.lage .wb-titel {
+    white-space: normal;
   }
   button.warnband {
     width: calc(100% - 2 * var(--rand));
