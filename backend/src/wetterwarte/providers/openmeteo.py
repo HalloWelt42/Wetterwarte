@@ -11,7 +11,7 @@ import httpx
 
 from ..config import settings
 from ..gemeinsam import wetterbild
-from ..wettercode import anzeige_code
+from ..wettercode import anzeige_code, radar_code
 from ..zeit import jetzt
 
 _WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
@@ -50,11 +50,13 @@ def _wert(reihen: dict, name: str, i: int) -> float | None:
     return float(w) if isinstance(w, int | float) else None
 
 
-def code_jetzt(c: dict, h: dict, idx: int) -> int:
+def code_jetzt(c: dict, h: dict, idx: int, radar_rate: float | None = None) -> int:
     """Wettercode der Anzeige jetzt: fällt weder in der laufenden Viertelstunde noch in der Stunde etwas, die Bewölkung
-    (wettercode.anzeige_code). Gilt für Desktop und Telefon (kompakt._jetzt)."""
+    (wettercode.anzeige_code); danach entscheidet das Radar, ob es gerade regnet (wettercode.radar_code). Gilt für
+    Desktop und Telefon, auch für die laufende Stunde, die dort "jetzt" heißt."""
     mengen = [w for w in (c.get("precipitation"), _wert(h, "precipitation", idx)) if isinstance(w, int | float)]
-    return anzeige_code(int(c["weather_code"]), max(mengen) if mengen else None, c.get("cloud_cover"))
+    code = anzeige_code(int(c["weather_code"]), max(mengen) if mengen else None, c.get("cloud_cover"))
+    return radar_code(code, radar_rate, c.get("cloud_cover"), c.get("temperature_2m"))
 
 
 def jetzt_index(zeiten: list[str], aktuell: str) -> int:
@@ -157,13 +159,13 @@ async def komplett(lat: float, lon: float, name: str, region: str) -> dict:
     return darstellung(await hole(lat, lon), name, region, lat, lon)
 
 
-def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict:
+def darstellung(d: dict, name: str, region: str, lat: float, lon: float, radar_rate: float | None = None) -> dict:
     """Rohantwort in die Anzeigeform der Desktop-Kacheln bringen."""
     c = d["current"]
     tag = bool(c["is_day"])
     h = d["hourly"]
     idx = jetzt_index(h["time"], c["time"])
-    code = code_jetzt(c, h, idx)
+    code = code_jetzt(c, h, idx, radar_rate)
     icon, text = _zustand(code, tag)
     sicht_m = h["visibility"][idx] if h.get("visibility") else None
 
@@ -189,7 +191,7 @@ def darstellung(d: dict, name: str, region: str, lat: float, lon: float) -> dict
 
     stunden = []
     for i in range(idx, min(idx + 18, len(h["time"]))):
-        code_h = anzeige_code(int(h["weather_code"][i]), _wert(h, "precipitation", i), _wert(h, "cloud_cover", i))
+        code_h = code if i == idx else anzeige_code(int(h["weather_code"][i]), _wert(h, "precipitation", i), _wert(h, "cloud_cover", i))
         icon_h, _ = _zustand(code_h, bool(h["is_day"][i]))
         druck_h = h.get("pressure_msl")
         stunden.append({

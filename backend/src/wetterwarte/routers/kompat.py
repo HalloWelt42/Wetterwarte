@@ -13,10 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import ortsdienst, wetterdienst
+from .. import kompakt, ortsdienst, wetterdienst
 from ..db import get_session
 from ..models.ort import Ort
-from ..providers import geocoding, openmeteo
+from ..providers import geocoding
 
 router = APIRouter(tags=["kompat"])
 
@@ -152,7 +152,7 @@ async def _basis(o: Ort) -> dict:
     e = await wetterdienst.basis(o)
     if e.wert is None:
         raise HTTPException(status_code=502, detail="Wetterquelle nicht erreichbar")
-    return openmeteo.darstellung(e.wert, o.name, o.region, o.lat, o.lon)
+    return await kompakt.darstellung_basis(o, e.wert)
 
 
 @router.get("/weather/current/{ort_id}")

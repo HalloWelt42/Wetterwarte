@@ -20,6 +20,7 @@
   const boeenHeute = $derived(daten.tage[0]?.boeen_max ?? null);
   const tendenz = $derived(druckTendenz(j?.druck_tendenz ?? null));
   const regenText = $derived(regenAbText(daten));
+  const rate = $derived(daten.regen?.werte[0] ?? 0); // was gerade fällt, Radar vor Modell
 </script>
 
 {#if !j}
@@ -101,8 +102,8 @@
       </div>
       <div class="wg">
         <div class="wg-kopf"><i class="fa-solid fa-umbrella"></i>Regen jetzt</div>
-        <div class="wg-wert">{zahl(j.regen_mm, j.regen_mm > 0 && j.regen_mm < 10 ? 1 : 0)}<small>mm</small></div>
-        <div class="wg-unter">{j.regen_mm > 0 ? "es regnet" : regenText || "trocken in den nächsten 24 Stunden"}</div>
+        <div class="wg-wert">{zahl(rate, rate > 0 && rate < 10 ? 1 : 0)}<small>mm/h</small></div>
+        <div class="wg-unter">{regenText === "Regen jetzt" ? "es regnet" : regenText || "trocken in den nächsten 24 Stunden"}</div>
       </div>
     </div>
     <Stand bereich={daten.bereiche.basis} {zone} />

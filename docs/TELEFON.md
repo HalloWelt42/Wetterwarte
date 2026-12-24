@@ -72,7 +72,8 @@ vom Backend gelesen (`backend/src/wetterwarte/gemeinsam.py`):
 - `telefon-katalog.json`: Seiten, Familien, Kacheltypen (Titel, Symbol, Beschreibung, erlaubte
   Größen, erlaubte Seiten, Einstellungen), allgemeine Vorlage je Seite, Vorlagen je Profilname
   (Unwetter, Garten, Reise).
-- `wettercodes.json`: WMO-Wettercode zu Wettersymbol (Tag, Nacht) und Text.
+- `wettercodes.json`: WMO-Wettercode zu Wettersymbol (Tag, Nacht) und Text. Ob es jetzt gerade regnet, entscheidet
+  das Radar, wo es hinreicht (Backend `wettercode.radar_code`), sonst das Modell.
 
 ## Telefon-Kachelkatalog
 

@@ -12,6 +12,7 @@ from . import lage, wetterdienst
 from .bereiche import Ergebnis
 from .models.ort import Ort
 from .providers import blitze as blitze_quelle
+from .providers import openmeteo
 from .providers.openmeteo import code_jetzt, jetzt_index, viertel_index
 from .schemas.kompakt import (
     Bereich,
@@ -56,7 +57,7 @@ def _mm(wert: object) -> float | None:
     return float(wert) if isinstance(wert, int | float) else None
 
 
-def _jetzt(roh: dict, tz: str, h: dict, idx: int) -> Jetzt:
+def _jetzt(roh: dict, tz: str, h: dict, idx: int, radar_rate: float | None) -> Jetzt:
     c = roh["current"]
     druck = h.get("pressure_msl") or []
     tendenz = None
@@ -67,7 +68,7 @@ def _jetzt(roh: dict, tz: str, h: dict, idx: int) -> Jetzt:
         zeit=lokal(c["time"], tz),
         temp=_zahl(c["temperature_2m"]),
         gefuehlt=_zahl(c["apparent_temperature"]),
-        code=code_jetzt(c, h, idx),
+        code=code_jetzt(c, h, idx, radar_rate),
         tag=bool(c["is_day"]),
         feuchte=_zahl(c["relative_humidity_2m"]),
         taupunkt=_zahl(c["dew_point_2m"]),
@@ -215,6 +216,11 @@ def regen_kurzfrist(roh: dict | None, nowcast: dict | None, tz: str) -> Regen | 
     )
 
 
+def radar_rate(r: Regen | None) -> float | None:
+    """Was laut Radar gerade fällt (mm/h), None ohne Radar."""
+    return r.werte[0] if r and r.quelle == "radar" else None
+
+
 def regen_kachel(r: Regen | None) -> dict | None:
     """Form der Desktop-Kachel Regen-Nowcast: Satz, Balken (Anteil am Höchstwert), Schrittweite, Quelle."""
     if r is None:
@@ -295,14 +301,15 @@ def baue(
 ) -> Kompakt:
     tz = zone(o.zeitzone).key
     roh = basis.wert
-    jetzt_wert, stunden, idx, tage, regen = None, [], 0, [], None
+    jetzt_wert, stunden, idx, tage = None, [], 0, []
+    regen = regen_kurzfrist(roh, nowcast.wert, tz)
     if roh:
         h = roh["hourly"]
         i = jetzt_index(h["time"], roh["current"]["time"])
-        jetzt_wert = _jetzt(roh, tz, h, i)
+        jetzt_wert = _jetzt(roh, tz, h, i, radar_rate(regen))
         stunden, idx = _stunden(h, tz, i)
+        stunden[idx].code = jetzt_wert.code  # die laufende Stunde heißt in der Anzeige "Jetzt"
         tage = _tage(roh["daily"], tz, h)
-    regen = regen_kurzfrist(roh, nowcast.wert, tz)
     return Kompakt(
         ort=KOrt(slug=o.slug, name=o.name, region=o.region, lat=o.lat, lon=o.lon, zeitzone=tz),
         zeit=jetzt(),
@@ -324,6 +331,15 @@ def baue(
         pollen=_pollen(pollen.wert) if pollen.wert else None,
         lage=lage.ermittle(roh, nowcast.wert, warnungen.wert, blitze.wert, tz, jetzt()),
     )
+
+
+async def darstellung_basis(o: Ort, roh: dict | None) -> dict | None:
+    """Desktop-Form der Vorhersage, Kurzfrist-Regen und Zustand jetzt nach dem Radar wie am Telefon."""
+    if not roh:
+        return None
+    nowcast = await wetterdienst.nowcast(o)
+    regen = regen_kurzfrist(roh, nowcast.wert, o.zeitzone)
+    return {**openmeteo.darstellung(roh, o.name, o.region, o.lat, o.lon, radar_rate(regen)), "nowcast": regen_kachel(regen)}
 
 
 async def lade(o: Ort) -> Kompakt:

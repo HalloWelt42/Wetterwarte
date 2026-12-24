@@ -10,9 +10,9 @@ from itertools import groupby
 
 from . import ansagen
 from .schemas.lage import Ereignis, Meldeart, Quelle
+from .wettercode import NASS_AB
 from .zeit import lokal, zone
 
-NASS_AB = 0.2  # mm/h, darunter gilt ein Schritt als trocken
 EPISODE_MIN = 15  # so lange muss es am Stück nass sein, damit eine Episode zählt
 STAERKE_FENSTER_MIN = 60  # die Stärke einer Episode bemisst sich an ihrer ersten Stunde
 SCHNEE_CODES = {71, 73, 75, 77, 85, 86}

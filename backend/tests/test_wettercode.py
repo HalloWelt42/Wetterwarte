@@ -6,7 +6,7 @@ from pathlib import Path
 from wetterwarte import kompakt
 from wetterwarte.bereiche import Ergebnis
 from wetterwarte.providers import openmeteo
-from wetterwarte.wettercode import anzeige_code, bewoelkung_code
+from wetterwarte.wettercode import anzeige_code, bewoelkung_code, radar_code
 
 from .test_kompakt import _fehlt, _ok, _ort
 
@@ -57,3 +57,25 @@ def test_telefon_und_desktop_zeigen_dasselbe():
     desktop = openmeteo.darstellung(roh, "Köln", "NRW", 50.9, 7.0)
     assert desktop["aktuell"]["weatherCode"] == 3 and desktop["aktuell"]["zustandText"] == "Bedeckt"
     assert desktop["stunden"][0]["icon"] in ("overcast-day", "overcast")
+
+
+def test_radar_trocken_macht_aus_regen_die_bewoelkung():
+    assert radar_code(61, 0.0, 100.0, 10.0) == 3
+    assert radar_code(80, 0.1, 40.0, 10.0) == 2
+    assert radar_code(45, 0.0, 100.0, 5.0) == 45  # Nebel bleibt
+
+
+def test_radar_nass_macht_aus_wolken_regen_oder_schnee():
+    assert radar_code(3, 0.6, 100.0, 7.0) == 61
+    assert radar_code(3, 4.0, 100.0, 7.0) == 63
+    assert radar_code(45, 12.0, 100.0, 7.0) == 65
+    assert radar_code(3, 0.6, 100.0, -2.0) == 71
+
+
+def test_radar_laesst_art_und_gewitter_dem_modell():
+    assert radar_code(71, 0.6, 100.0, 3.0) == 71
+    assert radar_code(95, 0.0, 100.0, 20.0) == 95 and radar_code(95, 5.0, 100.0, 20.0) == 95
+
+
+def test_ohne_radar_bleibt_der_code():
+    assert radar_code(61, None, 100.0, 10.0) == 61

@@ -1,5 +1,6 @@
 """Telefon-Antwort aus einer echten Open-Meteo-Antwort (tests/daten) und Beispielbereichen."""
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -7,6 +8,7 @@ from pathlib import Path
 from wetterwarte import kompakt
 from wetterwarte.bereiche import Ergebnis
 from wetterwarte.models.ort import Ort
+from wetterwarte.routers import kompat
 
 DATEN = Path(__file__).parent / "daten"
 JETZT = datetime(2026, 10, 19, 18, 0, tzinfo=UTC)
@@ -105,6 +107,13 @@ def test_letzter_schauer_zaehlt_als_regen_jetzt(monkeypatch):
     assert not e.laeuft and e.vorlauf_min == 80
 
 
+def test_zustand_jetzt_folgt_dem_radar(monkeypatch):
+    nass = _mit_radar(monkeypatch, [0.6] * 25)
+    trocken = _mit_radar(monkeypatch, [0.0] * 25)
+    assert nass.jetzt.code == 61 and trocken.jetzt.code <= 3
+    assert nass.stunden[nass.jetzt_index].code == 61  # Spalte "Jetzt" der Stunden
+
+
 def test_nur_ein_kurzer_schauer(monkeypatch):
     k = _mit_radar(monkeypatch, [0.0] * 6 + [0.5] * 2 + [0.0] * 17)
     assert k.regen.beginn_min is None and k.regen.max_mm_h == 0.5
@@ -115,3 +124,19 @@ def test_ohne_radar_zeigt_die_kachel_das_modell():
     roh = json.loads((DATEN / "openmeteo_koeln.json").read_text())
     k = kompakt.baue(_ort(), _ok(roh), _ok([]), _fehlt(), _fehlt(), _fehlt(), _ok(None))
     assert k.regen is not None and k.regen.quelle == "modell"
+
+
+def test_desktop_und_alte_schnittstelle_zeigen_denselben_zustand_wie_das_telefon(monkeypatch):
+    k = _mit_radar(monkeypatch, [0.6] * 25)
+    roh = json.loads((DATEN / "openmeteo_koeln.json").read_text())
+    nowcast = {"basis": JETZT.isoformat(), "versatz_min": list(range(0, 125, 5)), "werte": [0.6] * 25}
+
+    async def liefert(wert):
+        return _ok(wert)
+
+    monkeypatch.setattr(kompakt.wetterdienst, "nowcast", lambda o: liefert(nowcast))
+    monkeypatch.setattr(kompakt.wetterdienst, "basis", lambda o: liefert(roh))
+    d = asyncio.run(kompakt.darstellung_basis(_ort(), roh))
+    assert d["aktuell"]["weatherCode"] == k.jetzt.code == 61 and d["aktuell"]["zustandText"] == "Regen"
+    assert d["stunden"][0]["icon"] == d["aktuell"]["icon"]
+    assert asyncio.run(kompat._basis(_ort()))["aktuell"] == d["aktuell"]

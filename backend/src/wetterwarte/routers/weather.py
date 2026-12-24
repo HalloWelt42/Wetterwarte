@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException, Response
 from .. import kompakt, klima_aggregat, ortsdienst, wetterdienst
 from ..db import SessionLocal
 from ..models.klima import KlimaNormale
-from ..providers import blitze, karten_gitter, klima, openmeteo, warnpolygone, warnungen
+from ..providers import blitze, karten_gitter, klima, warnpolygone, warnungen
 from ..schemas.envelope import wrap
 from ..zeit import jetzt, zone
 
@@ -32,14 +32,6 @@ async def _ort(ort: str):
     if o is None:
         raise HTTPException(status_code=404, detail="Ort nicht bekannt")
     return o
-
-
-async def _darstellung_basis(o, roh: dict | None) -> dict | None:
-    """Desktop-Form der Vorhersage; den Kurzfrist-Regen rechnet kompakt.regen_kurzfrist (Radar vor Modell)."""
-    if not roh:
-        return None
-    nowcast = await wetterdienst.nowcast(o)
-    return {**openmeteo.darstellung(roh, o.name, o.region, o.lat, o.lon), "nowcast": kompakt.regen_kachel(kompakt.regen_kurzfrist(roh, nowcast.wert, o.zeitzone))}
 
 
 def _darstellung_blitze(roh: dict | None) -> dict | None:
@@ -61,7 +53,7 @@ async def complete(ort: str) -> dict:
     if b.wert is None:
         raise HTTPException(status_code=502, detail="Wetterquelle nicht erreichbar")
     antwort = wrap({
-        **(await _darstellung_basis(o, b.wert) or {}),
+        **(await kompakt.darstellung_basis(o, b.wert) or {}),
         "luft": luft.wert,
         "warnungen": _darstellung_warn(o, warn.wert),
         "blitze": _darstellung_blitze(blitz.wert),
@@ -91,7 +83,7 @@ async def basis(ort: str) -> dict:
     """Aktuell, stuendlich, taeglich, Sonne."""
     o = await _ort(ort)
     e = await wetterdienst.basis(o)
-    return wrap(await _darstellung_basis(o, e.wert), ergebnis=e)
+    return wrap(await kompakt.darstellung_basis(o, e.wert), ergebnis=e)
 
 
 @router.get("/warnungen/{ort}")
