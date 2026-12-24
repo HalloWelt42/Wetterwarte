@@ -1,7 +1,7 @@
 // Der Himmel als Bild des Wetters: Tageszeit, Bewölkung, Regen, Schnee, Nebel und Blitz aus Werten.
 import { bildfarbe, mische, type Modus } from "./farben";
 import { mondbild } from "./mond";
-import { glatt, kennung, klemme, verlauf, z, zufall } from "./svg";
+import { glatt, kennung, klemme, liegtIn, verlauf, z, zufall, type Freifeld } from "./svg";
 
 export interface Himmelswerte {
   /** Höhe der Sonne in Grad, nachts negativ. */
@@ -22,6 +22,8 @@ export interface Himmelswerte {
   gestirn?: number;
   /** Wie tief sie höchstens stehen, von 0 oben bis 1 unten; darunter steht Schrift. */
   tiefste?: number;
+  /** Hier steht Schrift: Regen, Schnee und Sterne lassen sie frei. */
+  frei?: Freifeld[];
 }
 
 const WOLKENFORM = [
@@ -44,10 +46,22 @@ export function sonne(x: number, y: number, r: number, tief: number, modus: Modu
   return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${schein}" stop-opacity=".75"/><stop offset=".45" stop-color="${schein}" stop-opacity=".22"/><stop offset="1" stop-color="${schein}" stop-opacity="0"/></radialGradient></defs><circle cx="${z(x)}" cy="${z(y)}" r="${z(r * 3)}" fill="url(#${id})"/><circle cx="${z(x)}" cy="${z(y)}" r="${z(r)}" fill="${bildfarbe(mische("#fff3b8", "#ffb35a", tief), modus)}"/>`;
 }
 
-export function sterne(b: number, h: number, anzahl: number, modus: Modus): string {
+export function sterne(b: number, h: number, anzahl: number, modus: Modus, frei: Freifeld[] = []): string {
   const q = zufall(5);
-  const punkte = Array.from({ length: anzahl }, () => `<circle cx="${z(q() * b)}" cy="${z(q() * h * 0.7)}" r="${z(0.5 + q() * 0.8)}" opacity="${z(0.35 + q() * 0.6, 2)}"/>`);
+  const punkte = Array.from({ length: anzahl }, () => {
+    const [x, y, r, deckung] = [q() * b, q() * h * 0.7, 0.5 + q() * 0.8, 0.35 + q() * 0.6];
+    return liegtIn(x, y, frei) ? "" : `<circle cx="${z(x)}" cy="${z(y)}" r="${z(r)}" opacity="${z(deckung, 2)}"/>`;
+  });
   return `<g fill="${bildfarbe("#ffffff", modus)}">${punkte.join("")}</g>`;
+}
+
+/** Lässt aus einem bewegten Bild die Felder mit Schrift aus. */
+function ausgespart(b: number, h: number, bild: string, frei: Freifeld[]): string {
+  if (!frei.length || !bild) return bild;
+  const id = kennung();
+  // Jedes Feld einzeln beschneiden: überlappende Felder in einem Pfad würden sich gegenseitig aufheben
+  const beschnitte = frei.map(([x, y, fb, fh], i) => `<clipPath id="${id}-${i}"><path clip-rule="evenodd" d="M0,0 H${z(b)} V${z(h)} H0 Z M${z(x)},${z(y)} h${z(fb)} v${z(fh)} h${z(-fb)} Z"/></clipPath>`);
+  return `<defs>${beschnitte.join("")}</defs>${frei.map((_, i) => `<g clip-path="url(#${id}-${i})">`).join("")}${bild}${"</g>".repeat(frei.length)}`;
 }
 
 /** Regen oder Schnee ab y0. Alles hängt in einer Gruppe, die endlos durchläuft: eine Bewegung statt hunderter. */
@@ -88,7 +102,7 @@ function blitzbild(x: number, h: number, k: number, modus: Modus): string {
 }
 
 export function himmel(b: number, h: number, o: Himmelswerte, modus: Modus): string {
-  const { regen = 0, schnee = 0, nebel = 0, gestirn = GESTIRN, tiefste = 1 } = o;
+  const { regen = 0, schnee = 0, nebel = 0, gestirn = GESTIRN, tiefste = 1, frei = [] } = o;
   const tag = glatt(o.hoehe, -8, 6);
   const abend = tag * (1 - glatt(o.hoehe, 4, 20));
   const dicht = klemme((o.wolken - 55) / 45, 0, 1);
@@ -103,7 +117,7 @@ export function himmel(b: number, h: number, o: Himmelswerte, modus: Modus): str
   const breiter = klemme(b / 250, 1, 1.35);
   const q = zufall(11);
   let bild = `<defs>${verlauf(id, bildfarbe(oben, modus), bildfarbe(unten, modus))}</defs><rect width="${z(b)}" height="${z(h)}" fill="url(#${id})"/>`;
-  if (tag < 0.35) bild += sterne(b, h, Math.round((1 - o.wolken / 100) * ((b * h) / 900)), modus);
+  if (tag < 0.35) bild += sterne(b, h, Math.round((1 - o.wolken / 100) * ((b * h) / 900)), modus, frei);
   if (o.wolken < 92 && nebel <= 0.6) {
     const hoch = h * Math.min(tiefste, o.hoehe > 0 ? 0.52 - Math.min(0.24, o.hoehe / 160) : 0.26);
     bild += o.hoehe > -3 ? sonne(b * gestirn, hoch, kante * 0.125, abend, modus) : mondbild(b * gestirn, hoch, kante * 0.12, o.mond ?? 0.5, modus);
@@ -128,7 +142,7 @@ export function himmel(b: number, h: number, o: Himmelswerte, modus: Modus): str
   }
 
   const schraeg = klemme(o.wind * 0.55, 0, 60);
-  bild += schnee > 0 ? fallend(b, h, schnee, "schnee", schraeg * 0.7, modus) : fallend(b, h, regen, "regen", schraeg, modus);
+  bild += ausgespart(b, h, schnee > 0 ? fallend(b, h, schnee, "schnee", schraeg * 0.7, modus) : fallend(b, h, regen, "regen", schraeg, modus), frei);
   if (nebel > 0) bild += nebelbaenke(b, h, nebel, tag, modus);
   if (o.blitz) bild += blitzbild(b * (gestirn - 0.1), h, kante, modus);
   return bild;

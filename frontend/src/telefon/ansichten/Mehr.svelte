@@ -15,9 +15,9 @@
   import { ansagen } from "../ansagen/ansagen.svelte";
 
   const STUFEN: { wert: Stufe; titel: string }[] = [
-    { wert: "normal", titel: "Normal" },
+    { wert: "klein", titel: "Klein" },
+    { wert: "mittel", titel: "Mittel" },
     { wert: "gross", titel: "Groß" },
-    { wert: "sehr-gross", titel: "Sehr groß" },
   ];
   const NACHT: { wert: Nachtwahl; titel: string }[] = [
     { wert: "aus", titel: "Aus" },

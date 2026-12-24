@@ -1,6 +1,6 @@
 // Werkzeug für Zeichnungen aus Werten: Jede Zeichnung ist ein SVG-Text mit fester Einheit (Feld 122, Fuge 6, wie das
-// Raster am Telefon). Größer heißt, die ganze Zeichnung wird größer. Kleine Schrift wächst zusätzlich mit der
-// Schriftstufe (--stufe), höchstens bis zu dem Platz, den die Stelle hat.
+// Raster am Telefon). Größer heißt, die ganze Zeichnung wird größer. Schrift folgt zusätzlich der Schriftstufe
+// (--stufe, höchstens 1): Jede Stelle ist für die größte Stufe gebaut, kleiner passt es immer.
 import { TEXT, wertfarbe, type Farbreihe, type Modus } from "./farben";
 
 /** S, M und L tragen ihre Werte selbst (1x1, 2x1, 2x2 Felder); "bild" ist nur das Bild, die Werte stehen daneben. */
@@ -45,13 +45,17 @@ export interface Schrift {
   klasse?: string;
   /** Platz in Einheiten der Zeichnung; die Schrift wird nie breiter. */
   platz?: number;
-  /** Große Zahlen füllen ihren Platz schon und wachsen nicht mit der Schriftstufe. */
+  /** Große Zahlen tragen das Bild und folgen der Schriftstufe nur halb. */
   fest?: boolean;
 }
 
+/** Darunter schrumpft Schrift mit der Stufe nicht weiter. */
+const SCHRIFT_MIN = 11;
+
 const schriftgroesse = (g: number, zeichen: number, s: Schrift): string => {
-  const hoechstens = s.platz ? s.platz / (zeichen * ZEICHENBREITE) : g * 1.25;
-  return s.fest ? `${z(Math.min(g, s.platz ? hoechstens : g))}px` : `min(calc(${g}px * var(--stufe, 1)), ${z(hoechstens)}px)`;
+  const voll = Math.min(g, s.platz ? s.platz / (zeichen * ZEICHENBREITE) : g);
+  if (s.fest) return `calc(${z(voll)}px * (1 + var(--stufe, 1)) / 2)`;
+  return `max(${z(Math.min(voll, SCHRIFT_MIN))}px, ${z(voll)}px * var(--stufe, 1))`;
 };
 
 /** Fremder Text (Warnungen, Ortsnamen) darf nie als Auszeichnung in die Seite gelangen. */
@@ -118,6 +122,17 @@ export function umbruch(inhalt: string, platz: number, g: number, zeilen: number
   }
   return aus;
 }
+
+/** Fläche einer Schrift (x, y, Breite, Höhe) samt etwas Rand; dort zeichnet das Bild dahinter nichts Kleinteiliges. */
+export type Freifeld = [x: number, y: number, b: number, h: number];
+
+export function freifeld(x: number, y: number, inhalt: string, g: number, anker?: "middle" | "end", platz = Infinity): Freifeld {
+  const b = Math.min(platz, inhalt.length * g * ZEICHENBREITE);
+  const links = anker === "end" ? x - b : anker === "middle" ? x - b / 2 : x;
+  return [links - 4, y - g * 0.8 - 3, b + 8, g + 6];
+}
+
+export const liegtIn = (x: number, y: number, felder: Freifeld[]): boolean => felder.some(([fx, fy, b, h]) => x > fx && x < fx + b && y > fy && y < fy + h);
 
 /** Mehrere Zeilen untereinander, die letzte steht auf y. */
 export const absatz = (x: number, y: number, zeilen: string[], g: number, s: Schrift = {}): string =>

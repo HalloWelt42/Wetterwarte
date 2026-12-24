@@ -76,7 +76,7 @@ function tropfen(w: Feuchtewert, modus: Modus): string {
   const y = 86 - (w.wert / 100) * 76;
   const farbe = wertfarbe("feuchte", w.wert, modus);
   const imWasser = w.wert > 38 ? (modus === "nacht" ? "#1a0302" : "#ffffff") : TEXT;
-  return `<defs><clipPath id="${id}"><path d="M61,6 C70,22 88,38 88,58 A27,27 0 0 1 34,58 C34,38 52,22 61,6 Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="122" height="100" style="fill:${FELD}"/>${welle(30, y, 62, 90, 5, farbe, 4)}<g opacity=".55">${welle(30, y + 3, 62, 90, -4, farbe, 6)}</g><ellipse cx="48" cy="60" rx="4" ry="11" fill="${bildfarbe("#ffffff", modus)}" opacity="${modus === "nacht" ? 0.1 : 0.28}" transform="rotate(14 48 60)"/></g>`
+  return `<defs><clipPath id="${id}"><path d="M61,6 C70,22 88,38 88,58 A27,27 0 0 1 34,58 C34,38 52,22 61,6 Z"/></clipPath></defs><g clip-path="url(#${id})"><rect width="122" height="100" style="fill:${FELD}"/>${welle(30, y, 62, 90, 5, farbe, 4)}<g opacity=".55">${welle(30, y + 3, 62, 90, -4, farbe, 6)}</g><ellipse cx="50" cy="39" rx="2.8" ry="7" fill="${bildfarbe("#ffffff", modus)}" opacity="${modus === "nacht" ? 0.1 : 0.28}" transform="rotate(28 50 39)"/></g>`
     + text(61, 69, `${Math.round(w.wert)}%`, w.wert >= 99.5 ? 21 : 25, { anker: "middle", dicke: 700, farbe: imWasser, fest: true })
     + text(61, 110, w.wort, 15, { anker: "middle", dicke: 600, platz: 112 });
 }
@@ -103,7 +103,7 @@ function barometer(w: Druckwert, cx: number, cy: number, r: number, modus: Modus
   const [x2, y2] = kreisPunkt(cx, cy, r + 4, nun);
   return `${bild}<path d="M${z(x1)},${z(y1)} L${z(x2)},${z(y2)}" stroke-width="4.5" stroke-linecap="round" style="stroke:${TEXT}"/>`
     + text(cx, cy + 6, Math.round(w.wert), 23, { anker: "middle", dicke: 700, fest: true })
-    + text(cx, cy + 21, "hPa", 13, { anker: "middle", farbe: TEXT_2, platz: 34 });
+    + text(cx, cy + 21, "hPa", 14.5, { anker: "middle", farbe: TEXT_2, platz: 34 });
 }
 
 const STEIGT_AB = 1; // hPa in 3 Stunden; darunter bleibt der Pfeil grau

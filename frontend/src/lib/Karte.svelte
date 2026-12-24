@@ -627,12 +627,12 @@
 </script>
 
 <section class="inhalt">
-  <div style="flex: 1; position: relative; margin: var(--a4); min-height: 0;">
+  <div class="kartenrahmen" class:mit-leiste={filmAn}>
     <div bind:this={kartenEl} style="position: absolute; inset: 0; border-radius: var(--r2); overflow: hidden;"></div>
     {#if ohneKarte}<div class="karte-ohne"><i class="fa-solid fa-map"></i><span>{OHNE_WEBGL}</span></div>{/if}
 
     <!-- Ebenen-Panel -->
-    <div class="panel" style="position: absolute; left: var(--a4); top: var(--a4); width: 236px; z-index: 2; box-shadow: var(--schatten-2);">
+    <div class="panel ebenenfeld">
       <h2><i class="fa-solid fa-layer-group"></i> Ebenen <span style="margin-left: auto"><HilfeLink topic="karte" /></span></h2>
       <div class="kat-gruppe">Basiskarte</div>
       <div class="segment tabgruppe" style="margin-bottom: var(--a2);">
@@ -686,10 +686,10 @@
       <!-- Steuerung von Regen und Wolken: nur der aktuelle Stand oder die Zeitleiste -->
       <div class="radar-leiste" style="z-index: 3;">
         <div class="radar-modus" role="group" aria-label="Ablauf">
-          <button class:aktiv={karteEinst.radarModus === "live"} onclick={() => setzeModus("live")} title="Nur aktueller Stand">
+          <button class:aktiv={karteEinst.radarModus === "live"} onclick={() => setzeModus("live")} title="Nur aktueller Stand" aria-label="Live">
             <i class="fa-solid fa-circle-dot"></i> Live
           </button>
-          <button class:aktiv={karteEinst.radarModus === "animation"} onclick={() => setzeModus("animation")} title="Zeitleiste abspielen">
+          <button class:aktiv={karteEinst.radarModus === "animation"} onclick={() => setzeModus("animation")} title="Zeitleiste abspielen" aria-label="Animation">
             <i class="fa-solid fa-film"></i> Animation
           </button>
         </div>
@@ -713,48 +713,48 @@
             {#each rueckblicke as h (h)}<option value={h}>{h > 24 ? "Archiv" : `${h} h`}</option>{/each}
           </select>
         {/if}
-        <span class="radar-zeit tnum" class:vorhersage={schritt?.art === "vorhersage"}>{#if schritt}<b>{uhrzeit(schritt.zeit, "")} Uhr</b>{/if}<span>{filmText}</span></span>
+        <span class="radar-zeit tnum" class:vorhersage={schritt?.art === "vorhersage"}>{#if schritt}<b>{uhrzeit(schritt.zeit, "")} Uhr</b>{/if}<span title={filmText}>{filmText}</span></span>
       </div>
     {/if}
-    {#if karteEinst.overlays.radar}
-      <!-- Legende: Regenrate mm/h -->
-      <div class="radar-legende" style="z-index: 3;">
-        <span class="rl-titel">Regen mm/h</span>
-        <span class="rl-chip" style="background: #4d8df2">0,1</span>
-        <span class="rl-chip" style="background: #2980e6">0,5</span>
-        <span class="rl-chip" style="background: #26c7b8">1</span>
-        <span class="rl-chip" style="background: #40cc59">2</span>
-        <span class="rl-chip" style="background: #f2e64d; color: #1f2933">5</span>
-        <span class="rl-chip" style="background: #fa9e33; color: #1f2933">10</span>
-        <span class="rl-chip" style="background: #eb4d33">20</span>
-        <span class="rl-chip" style="background: #bf33bf">40+</span>
-      </div>
-    {/if}
-
     {#if tempHover && karteEinst.overlays.temperatur}
       <div class="temp-hover tnum" style="left: {tempHover.x}px; top: {tempHover.y}px; z-index: 4;">
         {tempHover.wert.toFixed(1)}°C
       </div>
     {/if}
 
-    {#if karteEinst.overlays.wind}
-      <div class="radar-legende" style="z-index: 3; bottom: 66px;">
-        <span class="rl-titel">Wind km/h</span>
-        <span class="rl-chip" style="background: #9aa5b1">&lt;5</span>
-        <span class="rl-chip" style="background: #38bdf8">5</span>
-        <span class="rl-chip" style="background: #34d399">15</span>
-        <span class="rl-chip" style="background: #fb923c">30</span>
-        <span class="rl-chip" style="background: #ef4444">50+</span>
-      </div>
-    {/if}
-
-    {#if karteEinst.overlays.temperatur}
-      <div class="temp-legende" style="z-index: 3;">
-        <span class="tl-titel">Temperatur °C</span>
-        <span class="tl-bar"></span>
-        <span class="tl-marks tnum"><i>-10</i><i>0</i><i>10</i><i>20</i><i>30</i><i>40</i></span>
-      </div>
-    {/if}
+    <div class="kartenlegenden">
+      {#if karteEinst.overlays.radar}
+        <!-- Legende: Regenrate mm/h -->
+        <div class="radar-legende">
+          <span class="rl-titel">Regen mm/h</span>
+          <span class="rl-chip" style="background: #4d8df2">0,1</span>
+          <span class="rl-chip" style="background: #2980e6">0,5</span>
+          <span class="rl-chip" style="background: #26c7b8">1</span>
+          <span class="rl-chip" style="background: #40cc59">2</span>
+          <span class="rl-chip" style="background: #f2e64d; color: #1f2933">5</span>
+          <span class="rl-chip" style="background: #fa9e33; color: #1f2933">10</span>
+          <span class="rl-chip" style="background: #eb4d33">20</span>
+          <span class="rl-chip" style="background: #bf33bf">40+</span>
+        </div>
+      {/if}
+      {#if karteEinst.overlays.wind}
+        <div class="radar-legende">
+          <span class="rl-titel">Wind km/h</span>
+          <span class="rl-chip" style="background: #9aa5b1">&lt;5</span>
+          <span class="rl-chip" style="background: #38bdf8">5</span>
+          <span class="rl-chip" style="background: #34d399">15</span>
+          <span class="rl-chip" style="background: #fb923c">30</span>
+          <span class="rl-chip" style="background: #ef4444">50+</span>
+        </div>
+      {/if}
+      {#if karteEinst.overlays.temperatur}
+        <div class="temp-legende">
+          <span class="tl-titel">Temperatur °C</span>
+          <span class="tl-bar"></span>
+          <span class="tl-marks tnum"><i>-10</i><i>0</i><i>10</i><i>20</i><i>30</i><i>40</i></span>
+        </div>
+      {/if}
+    </div>
 
     <div class="attribution" style="z-index: 2;">© OpenStreetMap, © CARTO &middot; Blitze: Blitzortung.org &middot; Regen: DWD{#if karteEinst.overlays.wolken}{" "}&middot; Wolken: EUMETSAT{/if}</div>
   </div>

@@ -32,7 +32,7 @@
 {:else}
   <div class="kal-kopf">{monatsName}</div>
   <div class="kal-grid">
-    {#each wochentage as w}<span class="kal-wt">{w}</span>{/each}
+    {#each wochentage as w}<span class="kal-wt">{w[0]}<span class="rest">{w[1]}</span></span>{/each}
     {#each zellen as d}<span class="kal-zelle" class:heute={d === heute}>{d ?? ""}</span>{/each}
   </div>
 {/if}

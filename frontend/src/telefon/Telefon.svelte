@@ -87,7 +87,7 @@
   });
 </script>
 
-<div class="tel" data-stufe={geraet.stufe === "normal" ? undefined : geraet.stufe} data-modus={nachtAktiv() ? "nacht" : undefined}>
+<div class="tel" data-stufe={geraet.stufe} data-modus={nachtAktiv() ? "nacht" : undefined}>
   <div class="schale">
     {#if ansicht.reiter === "karte"}
       <Karte />

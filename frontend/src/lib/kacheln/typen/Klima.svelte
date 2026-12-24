@@ -55,7 +55,7 @@
 {:else if zustand === "fehlt" || !werte}
   <div class="kw-leer"><i class="fa-solid fa-plug-circle-xmark"></i><div>Klimadaten gerade nicht erreichbar.</div></div>
 {:else}
-  <div class="klein-txt dimm jahr"><span>Jahr <b>{komma(daten?.jahresmittel_temp)}°</b>, <b>{komma(daten?.jahresniederschlag)} mm</b></span><span>{daten?.von} bis {daten?.bis}</span></div>
+  <div class="klein-txt dimm jahr"><span>Jahr <b>{komma(daten?.jahresmittel_temp)}°</b>, <b>{komma(daten?.jahresniederschlag)}&nbsp;mm</b></span><span>{daten?.von} bis {daten?.bis}</span></div>
   <Zeichenflaeche
     ab={[420, 220]}
     zeichne={(b, h, modus) => zeichneKlimadiagramm(werte, b, h, modus, marke)}
@@ -76,5 +76,16 @@
   }
   .jahr span {
     white-space: nowrap;
+  }
+  @container kachel (max-width: 150px) {
+    .jahr {
+      height: auto;
+    }
+    .jahr span:first-child {
+      white-space: normal;
+    }
+    .jahr span:last-child {
+      display: none;
+    }
   }
 </style>

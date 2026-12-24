@@ -2,7 +2,7 @@
 // Zeilen, ganz klein nur morgen.
 import type { Wetterart } from "../kern/gemeinsam";
 import { FELD, MARKIERT, TEXT, TEXT_2, TEXT_3, wertfarbe, type Modus } from "./farben";
-import { kennung, klemme, text, wertverlauf, z, zeichnung, zeile } from "./svg";
+import { kennung, klemme, text, wertverlauf, z, ZEICHENBREITE, zeichnung, zeile } from "./svg";
 import { symbol } from "./symbol";
 
 export interface Tagwert {
@@ -18,6 +18,7 @@ const SCHMAL = 200; // Breite
 const ZEILE_MIN = 32;
 const MIN_SPANNE = 8; // Grad
 const REGEN_AB = 0.1; // mm
+const SYMBOL_Y = 32; // die Strahlen der Sonne reichen bis an den oberen Rand des Symbols
 
 const alsGrad = (t: number): string => `${Math.round(t) || 0}°`;
 const regenText = (mm: number): string => (mm < REGEN_AB ? "" : mm >= 9.5 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ","));
@@ -43,6 +44,9 @@ function zeilen(tage: Tagwert[], b: number, h: number, modus: Modus): string {
   const liste = tage.slice(0, anzahl);
   const [tief, spanne] = spanneVon(liste);
   const mitBalken = hoehe >= 48;
+  // Alle Zeilen in derselben Größe: Die längste Zahl bestimmt sie
+  const laengste = Math.max(...liste.map((t) => alsGrad(t.hoch).length));
+  const g = Math.min(16.5, (b - 93) / (laengste * ZEICHENBREITE));
   let bild = "";
   liste.forEach((t, k) => {
     const y = 4 + hoehe * (k + 0.5);
@@ -50,7 +54,7 @@ function zeilen(tage: Tagwert[], b: number, h: number, modus: Modus): string {
     if (k === 0) bild += `<rect x="4" y="${z(y - hoehe / 2)}" width="${z(b - 8)}" height="${z(hoehe)}" rx="6" style="fill:${MARKIERT}"/>`;
     bild += text(8, grund, t.name, 15, { dicke: 700, farbe: amWochenende(t) ? TEXT : TEXT_2, platz: 20 })
       + symbol(29, grund - 18, 24, t.art, true, modus)
-      + text(b - 38, grund, alsGrad(t.hoch), 16.5, { anker: "end", dicke: 700, platz: b - 93 })
+      + text(b - 38, grund, alsGrad(t.hoch), g, { anker: "end", dicke: 700 })
       + text(b - 7, grund, alsGrad(t.tief), 14, { anker: "end", farbe: TEXT_2, platz: 29 });
     if (!mitBalken) return;
     const id = kennung();
@@ -68,9 +72,9 @@ function saeulen(tage: Tagwert[], b: number, h: number, modus: Modus): string {
   const platz = s - 3;
   const mitRegen = h >= 128;
   const mitSaeule = h >= 200;
-  const g = klemme(h - (mitRegen ? 106 : 68), 24, Math.min(40, s - 4));
+  const g = klemme(h - (mitRegen ? 106 : 68) - (SYMBOL_Y - 28), 24, Math.min(40, s - 4));
   const [tief, spanne] = spanneVon(liste);
-  const [oben, unten] = [32 + g + 30, h - 74];
+  const [oben, unten] = [SYMBOL_Y + g + 34, h - 74];
   const y = (t: number) => unten - ((t - tief) / spanne) * (unten - oben);
   const id = kennung();
   const dicke = klemme(s * 0.24, 10, 18);
@@ -79,7 +83,7 @@ function saeulen(tage: Tagwert[], b: number, h: number, modus: Modus): string {
     const x = 6 + s * (k + 0.5);
     if (k === 0) bild += `<rect x="6" y="4" width="${z(s)}" height="${z(h - 8)}" rx="6" style="fill:${MARKIERT}"/>`;
     bild += text(x, 23, k === 0 && s >= 48 ? "heute" : t.name, 15.5, { anker: "middle", dicke: 700, farbe: amWochenende(t) ? TEXT : TEXT_2, platz })
-      + symbol(x - g / 2, 28, g, t.art, true, modus);
+      + symbol(x - g / 2, SYMBOL_Y, g, t.art, true, modus);
     if (mitSaeule) {
       const von = y(t.hoch);
       const bis = Math.max(von + dicke, y(t.tief));
@@ -87,7 +91,7 @@ function saeulen(tage: Tagwert[], b: number, h: number, modus: Modus): string {
         + text(x + 2, von - 7, alsGrad(t.hoch), 18, { anker: "middle", dicke: 700, platz })
         + text(x + 2, bis + 18, alsGrad(t.tief), 16, { anker: "middle", farbe: TEXT_2, platz });
     } else {
-      const zeileY = 28 + g + 17;
+      const zeileY = SYMBOL_Y + g + 17;
       bild += text(x, zeileY, alsGrad(t.hoch), 17, { anker: "middle", dicke: 700, platz })
         + text(x, zeileY + 18, alsGrad(t.tief), 14.5, { anker: "middle", farbe: TEXT_2, platz });
     }

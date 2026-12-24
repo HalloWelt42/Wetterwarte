@@ -6,8 +6,8 @@
 
 /* ============================================================ Token */
 .tel {
-  --stufe: 1; /* Schriftstufe: 1 Normal, 1.12 Groß, 1.25 Sehr groß (je Gerät gespeichert) */
-  --s13: calc(13px * var(--stufe)); /* Marken, Kachelköpfe */
+  --stufe: 0.8; /* Schriftstufe: 0.8 Klein, 0.9 Mittel, 1 Groß (je Gerät gespeichert) */
+  --s13: max(11px, 13px * var(--stufe)); /* Marken, Kachelköpfe */
   --s15: calc(15px * var(--stufe)); /* kleine Texte */
   --s17: calc(17px * var(--stufe)); /* Grundschrift */
   --s19: calc(19px * var(--stufe));
@@ -70,8 +70,8 @@
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.tel[data-stufe="gross"] { --stufe: 1.12; }
-.tel[data-stufe="sehr-gross"] { --stufe: 1.25; }
+.tel[data-stufe="mittel"] { --stufe: 0.9; }
+.tel[data-stufe="gross"] { --stufe: 1; }
 
 /* Nachtbetrieb: nur Rot, gedämpft. Zustände über Helligkeit und Form, nie über Farbe. */
 .tel[data-modus="nacht"] {
@@ -441,7 +441,7 @@
 
 /* Listen */
 .tel .zeilen{ display: flex; flex-direction: column; background: var(--flaeche-2); border-radius: var(--radius); overflow: hidden; }
-.tel .zeile{ display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 14px; }
+.tel .zeile{ display: flex; align-items: center; gap: 12px; min-height: max(44px, 54px * var(--stufe)); padding: 6px 14px; }
 .tel .zeile + .zeile{ box-shadow: inset 0 1px 0 var(--flaeche-3); }
 .tel .zeile .haupt{ flex: 1; min-width: 0; }
 .tel .zeile .haupt b{ display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -513,12 +513,6 @@
 /* Kacheln sind Verweise auf ihr Detailblatt */
 .tel a.k { color: inherit; text-decoration: none; }
 
-/* Große Schrift: entbehrliche Inhalte fallen zuerst weg, nie läuft eine Kachel über.
-   In der App entscheidet die Kachel das selbst anhand ihrer gemessenen Höhe. */
-.tel[data-stufe="sehr-gross"] .entbehrlich,
-.tel[data-stufe="sehr-gross"] .entbehrlich-gross,
-.tel[data-stufe="gross"] .entbehrlich-gross { display: none; }
-
 
 /* ============================================================ Kachelbausteine
    Aus dem Kachelkatalog (mockups/telefon/kacheln.html): Anordnung, Kennzahlen, Listen, Wert im Ring,
@@ -573,6 +567,7 @@
 .tel .wert.halb small { font-size: clamp(15px, 8cqi, 22px); }
 
 /* Mondauf- und -untergang im Kachelkopf */
+.tel .k-kopf .rechts > i { margin-right: 3px; }
 .tel .k-kopf .rechts.auf-unter i { margin: 0 3px 0 8px; color: var(--text-3); }
 
 /* Größere Kennzahl (Tageslänge) */
@@ -592,8 +587,6 @@
 .tel .band > em { position: absolute; bottom: 11px; transform: translateX(-50%); font-style: normal; font-size: var(--s13); font-weight: 700; color: var(--text); line-height: 1; white-space: nowrap; }
 
 /* Tage: schmale Spalte (1x3), vier Tage (2x2), sieben Tage mit Regen (3x3) */
-/* Tief und Hoch fest in ihren Spalten: fällt die Regenspalte bei großer Schrift weg (entbehrlich), rückt das Tief
-   sonst in die schrumpfende Spalte und läuft ins Hoch ("-3°-1°") */
 
 /* Stunden: feste Zeilen und Achsen mit n Plätzen (Inhalt mittig über dem Platz i) */
 .tel .spalten.fest { flex: none; }

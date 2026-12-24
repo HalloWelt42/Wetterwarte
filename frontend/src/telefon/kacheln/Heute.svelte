@@ -53,7 +53,7 @@
         <span style="left: 0%; right: 0%"></span>
         {#if lage !== null && temp !== null}
           <i style="left: {lage}%"></i>
-          <em class="entbehrlich" style="left: {Math.min(85, Math.max(15, lage))}%">{f === "3x1" ? "jetzt " : ""}{grad(temp)}</em>
+          <em style="left: {Math.min(85, Math.max(15, lage))}%">{f === "3x1" ? "jetzt " : ""}{grad(temp)}</em>
         {/if}
       </span>
       <div class="wert halb {tempKlasse(tag.hoch)}"><b>{grad(tag.hoch)}</b></div>

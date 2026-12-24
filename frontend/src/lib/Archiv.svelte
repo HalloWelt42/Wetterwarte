@@ -131,7 +131,7 @@
         </div>
         <div style="background: var(--flaeche-2); border: 1px solid var(--rand); border-radius: var(--r2); padding: var(--a3)">
           <div class="tnum t-heiss" style="font-size: 1.9rem; font-weight: 600; line-height: 1">{rund(kennzahlen.hi)}{einheit}</div>
-          <div class="klein-txt dimm" style="margin-top: 4px">Hoechster Wert</div>
+          <div class="klein-txt dimm" style="margin-top: 4px">Höchster Wert</div>
         </div>
         <div style="background: var(--flaeche-2); border: 1px solid var(--rand); border-radius: var(--r2); padding: var(--a3)">
           <div class="tnum t-kalt" style="font-size: 1.9rem; font-weight: 600; line-height: 1">{rund(kennzahlen.lo)}{einheit}</div>

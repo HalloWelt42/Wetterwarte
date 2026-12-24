@@ -53,6 +53,8 @@ export interface KachelDef {
   komponente: Component<any>;
   hilfe: string; // Hilfethema für den Hilfepunkt im Kachelkopf
   titel: string;
+  /** Kürzerer Titel für schmale Kacheln. */
+  kurz?: string;
   icon: string; // Font-Awesome-Klasse
   w: number;
   h: number;
@@ -114,7 +116,7 @@ export const registry: Record<string, KachelDef> = {
     einstellungen: [{ art: "mehrfach", schluessel: "kennzahlen", label: "Angezeigte Kennzahlen", optionen: KENNZAHLEN }],
   },
   stunden: {
-    typ: "stunden", komponente: Stunden, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "Stundenvorhersage", icon: "fa-clock", w: 8, h: 3, familie: "Wetter", unter: "bis 18 Stunden",
+    typ: "stunden", komponente: Stunden, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "Stundenvorhersage", kurz: "Stunden", icon: "fa-clock", w: 8, h: 3, familie: "Wetter", unter: "bis 18 Stunden",
     einstellungen: [
       {
         art: "auswahl", schluessel: "anzahl", label: "Zeitraum",
@@ -123,12 +125,12 @@ export const registry: Record<string, KachelDef> = {
     ],
   },
   tage: {
-    typ: "tage", komponente: Tage, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "7-Tage-Vorhersage", icon: "fa-calendar-days", w: 4, h: 4, familie: "Wetter",
+    typ: "tage", komponente: Tage, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "7-Tage-Vorhersage", kurz: "7 Tage", icon: "fa-calendar-days", w: 4, h: 4, familie: "Wetter",
     einstellungen: [
       { art: "auswahl", schluessel: "anzahl", label: "Zeitraum", optionen: [{ wert: 5, label: "5 Tage" }, { wert: 7, label: "7 Tage" }] },
     ],
   },
-  warnungen: { typ: "warnungen", komponente: Warnungen, hilfe: "kacheln", bereiche: ["kompakt/warnungen"], fehltHinweis: "Warnlage unbekannt: die Warnquelle antwortet gerade nicht.", titel: "Wetterwarnungen", icon: "fa-triangle-exclamation", w: 4, h: 2, familie: "Umwelt", unter: "amtlich" },
+  warnungen: { typ: "warnungen", komponente: Warnungen, hilfe: "kacheln", bereiche: ["kompakt/warnungen"], fehltHinweis: "Warnlage unbekannt: die Warnquelle antwortet gerade nicht.", titel: "Wetterwarnungen", kurz: "Warnungen", icon: "fa-triangle-exclamation", w: 4, h: 2, familie: "Umwelt", unter: "amtlich" },
   karte: { typ: "karte", komponente: Karte, hilfe: "karte", bereiche: [], titel: "Karte", icon: "fa-map-location-dot", w: 4, h: 4, familie: "Karte", unter: "Live-Blitze" },
   wolken: { typ: "wolken", komponente: Wolken, hilfe: "karte", bereiche: [], titel: "Wolkenradar", icon: "fa-satellite-dish", w: 4, h: 4, familie: "Karte", unter: "ORT" },
   nowcast: { typ: "nowcast", komponente: Nowcast, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Regen", icon: "fa-cloud-showers-heavy", w: 4, h: 2, familie: "Karte", unter: "ORT" },
@@ -140,7 +142,7 @@ export const registry: Record<string, KachelDef> = {
   sonne: { typ: "sonne", komponente: Sonne, hilfe: "zeit", bereiche: ["kompakt/basis"], titel: "Sonne", icon: "fa-sun", w: 4, h: 3, familie: "Umwelt" },
   mond: { typ: "mond", komponente: Mond, hilfe: "zeit", bereiche: [], titel: "Mond", icon: "fa-moon", w: 4, h: 2, familie: "Umwelt" },
   luftqualitaet: {
-    typ: "luftqualitaet", komponente: Luftqualitaet, hilfe: "kacheln", bereiche: ["kompakt/luft"], titel: "Luftqualität", icon: "fa-smog", w: 4, h: 2, familie: "Umwelt", unter: "ORT",
+    typ: "luftqualitaet", komponente: Luftqualitaet, hilfe: "kacheln", bereiche: ["kompakt/luft"], titel: "Luftqualität", kurz: "Luft", icon: "fa-smog", w: 4, h: 2, familie: "Umwelt", unter: "ORT",
     einstellungen: [{ art: "mehrfach", schluessel: "schadstoffe", label: "Angezeigte Schadstoffe", optionen: SCHADSTOFFE }],
   },
   uv: { typ: "uv", komponente: Uv, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "UV-Index", icon: "fa-sun", w: 4, h: 2, familie: "Umwelt" },
@@ -148,19 +150,19 @@ export const registry: Record<string, KachelDef> = {
     typ: "pollen", komponente: Pollen, hilfe: "kacheln", bereiche: ["kompakt/pollen"], titel: "Pollenflug", icon: "fa-seedling", w: 4, h: 5, familie: "Umwelt", unter: "ORT",
     einstellungen: [{ art: "mehrfach", schluessel: "allergien", label: "Meine Allergien (hervorheben)", optionen: POLLEN_ARTEN, leerStandard: true }],
   },
-  barometer: { typ: "barometer", komponente: Barometer, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Luftdruck", icon: "fa-gauge", w: 4, h: 3, familie: "Detail" },
+  barometer: { typ: "barometer", komponente: Barometer, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Luftdruck", kurz: "Druck", icon: "fa-gauge", w: 4, h: 3, familie: "Detail" },
   messwert: {
     typ: "messwert", komponente: Messwert, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "Messwert", icon: "fa-droplet", w: 4, h: 2, familie: "Detail", unter: "WAHL",
     einstellungen: [auswahlWieTelefon("messwert", "groesse", "Wert")],
   },
-  verlauf: { typ: "verlauf", komponente: Verlauf, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Temperaturverlauf", icon: "fa-chart-line", w: 8, h: 3, familie: "Archiv", unter: "24 Stunden" },
+  verlauf: { typ: "verlauf", komponente: Verlauf, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Temperaturverlauf", kurz: "Verlauf", icon: "fa-chart-line", w: 8, h: 3, familie: "Archiv", unter: "24 Stunden" },
   klimavergleich: {
-    typ: "klimavergleich", komponente: Klimavergleich, hilfe: "archiv", bereiche: [], titel: "Klimavergleich", icon: "fa-scale-balanced", w: 6, h: 4, familie: "Archiv", unter: "ORT",
+    typ: "klimavergleich", komponente: Klimavergleich, hilfe: "archiv", bereiche: [], titel: "Klimavergleich", kurz: "Vergleich", icon: "fa-scale-balanced", w: 6, h: 4, familie: "Archiv", unter: "ORT",
     einstellungen: [{ art: "auswahl", schluessel: "groesse", label: "Messgröße", standard: "temperatur", optionen: [{ wert: "temperatur", label: "Temperatur" }, { wert: "regen", label: "Regen" }] }],
   },
-  klima: { typ: "klima", komponente: Klima, hilfe: "archiv", bereiche: [], titel: "Klima-Diagramm", icon: "fa-chart-column", w: 6, h: 4, familie: "Archiv", unter: "Monatsnormale" },
+  klima: { typ: "klima", komponente: Klima, hilfe: "archiv", bereiche: [], titel: "Klima-Diagramm", kurz: "Klima", icon: "fa-chart-column", w: 6, h: 4, familie: "Archiv", unter: "Monatsnormale" },
   jahresmesswerte: {
-    typ: "jahresmesswerte", komponente: Jahresmesswerte, hilfe: "archiv", bereiche: [], titel: "Jahresmesswerte", icon: "fa-chart-simple", w: 6, h: 4, familie: "Archiv", unter: "ORT",
+    typ: "jahresmesswerte", komponente: Jahresmesswerte, hilfe: "archiv", bereiche: [], titel: "Jahresmesswerte", kurz: "Jahr", icon: "fa-chart-simple", w: 6, h: 4, familie: "Archiv", unter: "ORT",
     einstellungen: [
       {
         art: "auswahl", schluessel: "variable", label: "Messgröße", standard: "temperatur",

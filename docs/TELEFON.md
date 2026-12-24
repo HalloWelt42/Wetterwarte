@@ -17,10 +17,10 @@ Entwürfe: `mockups/telefon/` (Galerie `mockups/index.html`, Abschnitt Telefon).
 - Nachtbetrieb ausschließlich rot und gedämpft: kein Weiß, kein Blau, keine bunten Zustandsfarben.
   Zustände über Helligkeit und Form, Wettersymbole als einfarbige Masken, Karte über eine
   Multiplikationsfläche rot gefärbt (kein CSS-Filter).
-- Grundschrift 17 px, kleine Texte 15 px, Kachelköpfe 13 px. Drei Schriftstufen (Normal, Groß,
-  Sehr groß), je Gerät gespeichert. Alle Größen aus einer Skala von Variablen (`--s13` bis `--s26`).
-- Nie läuft eine Kachel über: entbehrliche Inhalte (`entbehrlich`, `entbehrlich-gross`) fallen bei
-  großer Schrift zuerst weg.
+- Drei Schriftstufen (Klein, Mittel, Groß), je Gerät gespeichert; Klein ist die Vorgabe. Jede Ansicht
+  ist für Groß gebaut (Grundschrift 17 px, kleine Texte 15 px, Kachelköpfe 13 px), Klein nimmt davon
+  80 Prozent, nie unter 11 px. Alle Größen kommen aus einer Skala von Variablen (`--s13` bis `--s26`).
+- Bilder hinter Schrift lassen sie frei: Regen, Schnee, Sterne und Windstreifen laufen nie durch Zahlen.
 - Berührflächen ab 44 Punkten, nichts hängt am Überfahren.
 - `display: standalone`, `viewport-fit=cover`, Sicherheitsbereiche über `env(safe-area-inset-*)`.
 - Nie erfundene Werte: Was nicht geladen ist, zeigt einen ehrlichen Zustand (Laden, alt, fehlt).

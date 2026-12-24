@@ -20,7 +20,7 @@
   const werte = $derived({ wind: jetzt.wind, boeen: jetzt.boeen, grad: jetzt.windGrad });
   const hoch = $derived(Math.min(breite, hoehe) >= HOCH_AB);
   const WERTE_H = 76; // px; so viel brauchen die drei Zeilen unter dem Bild
-  const gestapelt = $derived(!hoch && hoehe - WERTE_H >= breite * 0.7);
+  const gestapelt = $derived(!hoch && hoehe - WERTE_H >= breite * 0.5);
 </script>
 
 <div class="platz" class:schmal={breite < 170 && !gestapelt} class:gestapelt bind:clientWidth={breite} bind:clientHeight={hoehe}>

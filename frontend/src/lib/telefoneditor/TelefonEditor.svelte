@@ -176,7 +176,7 @@
           {#each f.typen as [typ, d] (typ)}
             <button class="te-typ" onclick={() => hinzufuegen(typ)} title="Hinzufügen">
               <i class="fa-solid {d.symbol} te-typ-symbol"></i>
-              <span class="te-typ-text"><b>{d.titel}{#if anzahlJeTyp[typ]}<small> · {anzahlJeTyp[typ]}× gesetzt</small>{/if}</b><span>{d.beschreibung}</span></span>
+              <span class="te-typ-text"><b>{d.titel}{#if anzahlJeTyp[typ]}<small>{" "}· {anzahlJeTyp[typ]}× gesetzt</small>{/if}</b><span>{d.beschreibung}</span></span>
               <span class="te-groessen" aria-label="Größen {d.groessen.join(', ')}">
                 {#each d.groessen as g}
                   {@const [w, h] = g.split("x").map(Number)}

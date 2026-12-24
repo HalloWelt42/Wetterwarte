@@ -140,6 +140,10 @@ bzw. `frontend/src/`.
   Desktop-Kacheln Messwert, Wolkenradar und Klimavergleich, neue Telefonkachel Regen und Klima. `/wetter/klimavergleich`
   stellt Aufzeichnung und Klimamittel derselben Tage gegenüber. Regen wird als Stundenmenge aufgezeichnet und nach
   Lücken bis 92 Tage zurück nachgeholt; Migration 0005 schaltet ihn dort ein, wo Temperatur aufgezeichnet wird.
+- 0.57.1: Schrift und Überlappungen: Regen, Schnee, Sterne und Windstreifen lassen Zahlen frei (`Freifeld` in
+  `zeichnung/svg.ts`), schmale Kacheln haben kurze Titel (`kurz` in der Registry), kleinste Schrift am Desktop 11 px.
+  Schriftstufen am Telefon jetzt Klein, Mittel, Groß; Groß ist die frühere kleinste. Legenden der Karte stehen
+  übereinander, der Kalender passt in schmale Kacheln.
 
 ## Reihenfolge (offen)
 

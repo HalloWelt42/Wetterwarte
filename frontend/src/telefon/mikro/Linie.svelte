@@ -39,6 +39,17 @@
   const iHi = $derived(werte.indexOf(hi));
   const iLo = $derived(werte.indexOf(lo));
   const rund = (v: number) => String(Math.round(v));
+  const HALBE_ZAHL = 12; // px
+  /** Oberste Stelle der Linie im Bereich der Zahl über Punkt i: darüber steht sie frei. */
+  const ueberLinie = (i: number) => {
+    const hoehe = (px: number) => {
+      const s = Math.min(Math.max(((px - 5) / (b - 10)) * (werte.length - 1), 0), werte.length - 1);
+      const k = Math.min(Math.floor(s), werte.length - 2);
+      return y(werte[k] + (werte[k + 1] - werte[k]) * (s - k));
+    };
+    const stellen = [-1, -0.5, 0, 0.5, 1].map((t) => hoehe(x(i) + t * HALBE_ZAHL));
+    return Math.max(11, Math.min(...stellen) - (i === jetztIndex ? 10 : 7));
+  };
   const klemm = (v: number) => Math.min(Math.max(v, 14), b - 14);
 </script>
 
@@ -60,7 +71,7 @@
       <path d={pfad} style="fill: none; stroke: {strich}; stroke-width: 2.6; stroke-linecap: round" />
       {#if beschriften}
         {#each werte as v, i}
-          {#if i % beschriften === 0}<text x={x(i)} y={y(v) - 7} text-anchor="middle" class="hell">{rund(v)}{einheit}</text>{/if}
+          {#if i % beschriften === 0}<text x={x(i)} y={ueberLinie(i)} text-anchor="middle" class="hell">{rund(v)}{einheit}</text>{/if}
         {/each}
       {/if}
       {#if minmax}

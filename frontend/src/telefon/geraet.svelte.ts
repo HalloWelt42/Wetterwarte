@@ -2,7 +2,7 @@
 // Gerätespeicher, weil jedes Telefon andere Augen und andere Nächte hat.
 import { lies, schreib } from "../kern/speicher";
 
-export type Stufe = "normal" | "gross" | "sehr-gross";
+export type Stufe = "klein" | "mittel" | "gross";
 export type Nachtwahl = "aus" | "auto" | "an";
 
 /** Von Hand umgeschaltet, während die Zeitsteuerung läuft: gilt bis zum nächsten Sonnenauf- oder
@@ -12,8 +12,16 @@ export interface Uebersteuerung {
   bis: number;
 }
 
+/** Gespeicherte Stufe. Früher hieß die kleinste "normal" und es ging nur nach oben: wer sie hatte oder nichts gewählt
+ *  hat, beginnt klein. */
+function gemerkteStufe(): Stufe {
+  const wert = lies<string>("telefon.stufe", "klein");
+  if (wert === "sehr-gross") return "gross";
+  return wert === "mittel" || wert === "gross" ? wert : "klein";
+}
+
 export const geraet = $state<{ stufe: Stufe; nacht: Nachtwahl; uebersteuerung: Uebersteuerung | null }>({
-  stufe: lies<Stufe>("telefon.stufe", "normal"),
+  stufe: gemerkteStufe(),
   nacht: lies<Nachtwahl>("telefon.nacht", "auto"), // Standard: nach Sonnenauf- und -untergang am gewählten Ort
   uebersteuerung: lies<Uebersteuerung | null>("telefon.nacht.uebersteuerung", null),
 });

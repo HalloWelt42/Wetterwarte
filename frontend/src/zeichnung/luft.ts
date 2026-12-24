@@ -53,6 +53,8 @@ export function zeichneLuft(w: Luftwerte, b: number, h: number, modus: Modus, mi
     const s = (B - 6 - links) / w.stoffe.length;
     const breite = klemme(s * 0.5, 18, 28);
     const [oben, unten] = [28, H - 32];
+    // Alle Namen gleich groß, der längste gibt das Maß; Ziffern und Komma laufen schmaler als Text
+    const namensgroesse = Math.min(13.5, (s - 4) / (Math.max(...w.stoffe.map((stoff) => stoff.name.length)) * 0.52));
     let bild = teilchen(links - 8, H, w.index, modus) + kopf + werte(H, 88);
     w.stoffe.forEach((stoff, k) => {
       const x = links + s * (k + 0.5);
@@ -60,7 +62,7 @@ export function zeichneLuft(w: Luftwerte, b: number, h: number, modus: Modus, mi
       bild += `<rect x="${z(x - breite / 2)}" y="${oben}" width="${z(breite)}" height="${z(unten - oben)}" rx="4" style="fill:${FELD}"/>`
         + `<rect x="${z(x - breite / 2)}" y="${z(unten - hoch)}" width="${z(breite)}" height="${z(hoch)}" rx="4" fill="${wertfarbe("luft", (stoff.wert / stoff.richtwert) * INDEX_AM_RICHTWERT, modus)}"/>`
         + text(x, 21, Math.round(stoff.wert), 14.5, { anker: "middle", dicke: 700, platz: s - 4 })
-        + text(x, H - 13, stoff.name, 13.5, { anker: "middle", farbe: TEXT_2, platz: s - 2 });
+        + text(x, H - 13, stoff.name, namensgroesse, { anker: "middle", farbe: TEXT_2 });
     });
     return bild;
   }, mitTitel ? 0 : 2);

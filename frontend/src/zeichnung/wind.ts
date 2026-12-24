@@ -47,12 +47,12 @@ function stroemung(cx: number, cy: number, r: number, w: Windwerte, farbe: strin
   return `<g transform="translate(${cx} ${cy}) rotate(${z(w.grad + 90)})"><g class="z-stroem" style="--weg:${z(weg)}px;--dauer:${z(weg / (10 + w.wind * 2.1), 2)}s" fill="none" stroke="${farbe}" stroke-width="${z(1.5 + w.wind / 60)}" stroke-linecap="round">${streifen}</g></g>`;
 }
 
-/** Scheibe mit Teilung und Zeiger am Rand. Der Zeiger steht dort, wo der Wind herkommt. */
-function scheibe(cx: number, cy: number, r: number, w: Windwerte, modus: Modus, zeiger: number, buchstaben = false): string {
+/** Scheibe mit Teilung und Zeiger am Rand. Der Zeiger steht dort, wo der Wind herkommt; bis zum Anteil `mitte` bleibt Platz für Schrift. */
+function scheibe(cx: number, cy: number, r: number, w: Windwerte, modus: Modus, zeiger: number, mitte: number, buchstaben = false): string {
   const farbe = windfarbe(w.wind, modus);
   const kreis = kennung();
   const maske = kennung();
-  let bild = `<defs><clipPath id="${kreis}"><circle cx="${cx}" cy="${cy}" r="${r - 1}"/></clipPath><radialGradient id="${maske}g"><stop offset=".32" stop-color="#000"/><stop offset=".62" stop-color="#fff"/></radialGradient><mask id="${maske}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${maske}g)"/></mask></defs><circle cx="${cx}" cy="${cy}" r="${r}" style="fill:${FELD}"/><g clip-path="url(#${kreis})"><g mask="url(#${maske})">${stroemung(cx, cy, r, w, farbe)}</g></g>`;
+  let bild = `<defs><clipPath id="${kreis}"><circle cx="${cx}" cy="${cy}" r="${r - 1}"/></clipPath><radialGradient id="${maske}g"><stop offset="${mitte}" stop-color="#000"/><stop offset="${z(Math.min(0.9, mitte + 0.25), 2)}" stop-color="#fff"/></radialGradient><mask id="${maske}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${maske}g)"/></mask></defs><circle cx="${cx}" cy="${cy}" r="${r}" style="fill:${FELD}"/><g clip-path="url(#${kreis})"><g mask="url(#${maske})">${stroemung(cx, cy, r, w, farbe)}</g></g>`;
   for (let k = 0; k < 36; k++) {
     const haupt = k % 9 === 0;
     if (haupt && buchstaben) continue;
@@ -88,23 +88,23 @@ function kompass(w: Windwerte, form: Form, modus: Modus): string {
   const boeFarbe = windfarbe(w.boeen, modus, true);
   if (form === "bild") {
     const mitte = w.wind < STILL ? "" : text(61, 69, richtung(w.grad), 24, { anker: "middle", dicke: 700, klasse: "z-hof", fest: true });
-    return scheibe(61, 61, 53, w, modus, 15) + mitte;
+    return scheibe(61, 61, 53, w, modus, 15, 0.42) + mitte;
   }
   if (form === "S") {
     // Bei Sturm haben Streifen und Böe dieselbe Farbe; dann steht die Böe in Textfarbe
-    return scheibe(61, 61, 53, w, modus, 14)
+    return scheibe(61, 61, 53, w, modus, 14, 0.55)
       + text(61, 69, wind, wind > 99 ? 33 : 38, { anker: "middle", dicke: 700, klasse: "z-hof", fest: true })
       + text(61, 86, `Böe ${boe}`, 14.5, { anker: "middle", dicke: 700, klasse: "z-hof", farbe: w.boeen >= 60 ? TEXT : boeFarbe });
   }
   if (form === "M") {
-    return scheibe(61, 61, 51, w, modus, 15)
+    return scheibe(61, 61, 51, w, modus, 15, 0.42)
       + (w.wind < STILL ? "" : text(61, 68, richtung(w.grad), 22, { anker: "middle", dicke: 700, klasse: "z-hof" }))
       + zeile(128, 46, [[wind, 42, { dicke: 700, farbe: windfarbe(w.wind, modus, true), fest: true }], ["km/h", 15, { farbe: TEXT_2, platz: 38 }]])
       + text(128, 68, windWortKurz(w.wind), 15.5, { dicke: 600, platz: 112 })
       + windbalken(128, 80, 108, 9, w, modus)
       + zeile(128, 111, [["Böen", 15, { farbe: TEXT_2 }], [boe, 17, { dicke: 700, farbe: boeFarbe }]]);
   }
-  return scheibe(125, 101, 87, w, modus, 21, true)
+  return scheibe(125, 101, 87, w, modus, 21, 0.42, true)
     + text(125, 113, wind, 52, { anker: "middle", dicke: 700, klasse: "z-hof", fest: true })
     + text(125, 133, "km/h", 14, { anker: "middle", farbe: TEXT_2, klasse: "z-hof" })
     + text(12, 213, windWortKurz(w.wind), 15.5, { dicke: 600, platz: 124 })

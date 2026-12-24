@@ -38,11 +38,11 @@ export const stelleBei = (anteil: number, b: number, anzahl: number, links = 12,
   klemme(Math.round(((anteil * b - links) / (b - links - rechts)) * (anzahl - 1)), 0, anzahl - 1);
 
 /** Schrittweite der Stundenmarken: 3, 6 oder 12, je nach Platz. */
-const stundenschritt = (jeStunde: number): number => [2, 3, 6, 12].find((s) => s * jeStunde >= JE_BESCHRIFTUNG) ?? 24;
+const stundenschritt = (jeStunde: number): number => [2, 3, 6].find((s) => s * jeStunde >= JE_BESCHRIFTUNG) ?? 12;
 
 function stundenmarken(uhren: string[], r: Rahmen, y: number, schritt: number): string {
   const x = (i: number) => r.x0 + ((r.x1 - r.x0) * i) / Math.max(1, uhren.length - 1);
-  return uhren.map((u, i) => (Number(u) % schritt === 0 ? text(klemme(x(i), r.x0 + 7, r.x1 - 7), y, u, 13.5, { anker: "middle", farbe: TEXT_2, platz: 24 }) : "")).join("");
+  return uhren.map((u, i) => (Number(u) % schritt === 0 ? text(klemme(x(i), r.x0 + 7, r.x1 - 7), y, u, 14.5, { anker: "middle", farbe: TEXT_2, platz: 24 }) : "")).join("");
 }
 
 /** Linie mit Fläche, Tiefst- und Höchstwert und einem Punkt auf der laufenden oder gewählten Stunde. */
@@ -66,7 +66,9 @@ export function linienbild(w: Verlaufwerte, r: Rahmen, modus: Modus, marke: numb
   // Dicht neben dem Punkt der laufenden Stunde hätte ein Schild keinen Platz
   const frei = (i: number) => i === an || Math.abs(x(i) - x(an)) > 26;
   const extrem = (i: number, drunter: boolean) => (frei(i) ? schild(i, drunter) : "");
-  const schilder = marke !== null ? schild(an, false) : hoch - tief < 0.5 ? "" : extrem(werte.indexOf(hoch), false) + (r.unten - r.oben > 62 ? extrem(werte.indexOf(tief), y(tief) + 18 < r.unten + 2) : "");
+  // Im Tal steht der Tiefstwert unter der Linie; darüber liefe sie links und rechts durch die Zahl
+  const mitTief = r.unten - r.oben > 62 && y(tief) + 18 < r.unten + 2;
+  const schilder = marke !== null ? schild(an, false) : hoch - tief < 0.5 ? "" : extrem(werte.indexOf(hoch), false) + (mitTief ? extrem(werte.indexOf(tief), true) : "");
   return (w.farbe ? `<defs>${wertverlauf(id, w.farbe, mi, y(mi), ma, y(ma), modus)}</defs>` : "")
     + `<path d="${kurve(punkte)} V${z(r.unten)} H${z(r.x0)} Z" opacity=".22" style="fill:${strich}"/><path d="${kurve(punkte)}" fill="none" stroke-width="3" stroke-linecap="round" style="stroke:${strich}"/>`
     + `<path d="M${z(x(an))},${z(y(werte[an]))} V${z(r.unten)}" stroke-width="1.4" opacity=".45" style="stroke:${TEXT}"/>`

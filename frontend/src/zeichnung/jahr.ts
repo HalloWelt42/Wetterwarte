@@ -30,6 +30,7 @@ export interface Klimadiagramm {
 
 const LINKS = 40;
 const BREIT_AB = 280; // darunter steht oben nur das Wichtigste
+const NEBENEINANDER_AB = 170; // darunter passen Temperatur und Regen nicht in eine Zeile
 const RECHTS = 12;
 const FARBREIHEN: string[] = ["wind", "temp", "luft", "feuchte", "regen"];
 
@@ -131,7 +132,9 @@ export function zeichneJahr(w: Jahreswerte, b: number, h: number, modus: Modus, 
 
 /** Übliche Temperatur und üblicher Regen je Monat. */
 export function zeichneKlimadiagramm(w: Klimadiagramm, b: number, h: number, modus: Modus, marke: number | null = null): string {
-  const r = rahmen(b, h, 38);
+  // Schmal steht der Regen unter der Temperatur statt daneben
+  const schmal = b < NEBENEINANDER_AB;
+  const r = rahmen(b, h, schmal ? 57 : 38);
   const temps = w.temp.flatMap((m) => (m.wert === null ? [] : [m.wert]));
   if (!temps.length) return zeichnung(b, h, "", "Keine Klimadaten");
   const stufen = achse(Math.min(0, ...temps), Math.max(...temps));
@@ -143,7 +146,7 @@ export function zeichneKlimadiagramm(w: Klimadiagramm, b: number, h: number, mod
   const [t, mm] = [w.temp[an].wert, w.regen[an].wert];
   const kopf = text(10, 21, w.temp[an].name, 14.5, { dicke: 600, farbe: TEXT_2, platz: 40 })
     + text(46, 21, t === null ? "-" : `${zahl(t, 1)}°`, 17, { dicke: 700, farbe: t === null ? TEXT : wertfarbe("temp", t, modus, true), platz: 60 })
-    + text(b - 12, 21, mm === null ? "" : `${Math.round(mm)} mm${b >= BREIT_AB ? " Regen" : ""}`, 15, { anker: "end", dicke: 700, farbe: wertfarbe("regen", 1, modus, true), platz: Math.max(48, b - 116) });
+    + text(schmal ? 46 : b - 12, schmal ? 40 : 21, mm === null ? "" : `${Math.round(mm)} mm${b >= BREIT_AB ? " Regen" : ""}`, 15, { anker: schmal ? undefined : "end", dicke: 700, farbe: wertfarbe("regen", 1, modus, true), platz: schmal ? b - 52 : b - 116 });
   let bild = `<defs>${wertverlauf(id, "temp", mi, y(mi), ma, y(ma), modus)}</defs>${kopf}${markiert(an, h, r)}${raster(stufen, y, r, "°")}`;
   // Regen füllt höchstens gut die halbe Höhe, damit die Linie frei bleibt
   w.regen.forEach((m, i) => {

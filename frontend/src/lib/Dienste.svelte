@@ -36,14 +36,14 @@
   onMount(lade);
 
   const gruppen = [
-    { art: "intern", titel: "Intern (dieser Stack)", info: "Laeuft im selben Docker-Verbund." },
+    { art: "intern", titel: "Intern (dieser Stack)", info: "Läuft im selben Docker-Verbund." },
     { art: "lokal", titel: "Lokal auf dem Pi", info: "Eigene Dienste - kein externer Abruf zur Laufzeit." },
-    { art: "extern", titel: "Externe Rohdaten", info: "Einzige Aussenanbindung: die Wetter-Rohdaten." },
+    { art: "extern", titel: "Externe Rohdaten", info: "Einzige Außenanbindung: die Wetter-Rohdaten." },
   ];
   function fuerArt(art: string): Dienst[] {
     return dienste.filter((d) => d.art === art);
   }
-  const statusText: Record<string, string> = { ok: "erreichbar", gestoert: "gestoert", offline: "nicht erreichbar" };
+  const statusText: Record<string, string> = { ok: "erreichbar", gestoert: "gestört", offline: "nicht erreichbar" };
 
   const erreichbar = $derived(dienste.filter((d) => d.status === "ok").length);
 
@@ -63,7 +63,7 @@
   <div class="modal-inhalt">
     <p class="dimm klein-txt" style="margin: 0">
       Welche Dienste die Wetterwarte nutzt und ob sie gerade erreichbar sind.
-      {#if dienste.length}<b>{erreichbar}/{dienste.length}</b> erreichbar{#if stand} &middot; Stand {stand}{/if}.{/if}
+      {#if dienste.length}<b>{erreichbar}/{dienste.length}</b> erreichbar{#if stand}{" "}&middot; Stand {stand}{/if}.{/if}
     </p>
 
     {#each gruppen as g}

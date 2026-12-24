@@ -40,16 +40,16 @@ function spalten(reihe: Stundenwert[], b: number, h: number, modus: Modus): stri
   const schritt = anzahl > 4 && reihe.length > anzahl * 2 ? 2 : 1;
   const s = (b - 12) / anzahl;
   const mitProzent = h >= 104;
-  const g = klemme(h - (mitProzent ? 86 : 62), 22, 40);
-  const oben = 20 + Math.max(0, (h - g - (mitProzent ? 74 : 54)) / 2);
+  const g = klemme(h - (mitProzent ? 90 : 66), 22, 40);
+  const oben = 20 + Math.max(0, (h - g - (mitProzent ? 78 : 58)) / 2);
   let bild = `<rect x="6" y="4" width="${z(s)}" height="${z(h - 8)}" rx="6" style="fill:${MARKIERT}"/>`;
   for (let k = 0; k < anzahl && k * schritt < reihe.length; k++) {
     const q = reihe[k * schritt];
     const x = 6 + s * (k + 0.5);
     const platz = s - 4;
-    const y = oben + 4 + g + 20;
+    const y = oben + 8 + g + 20;
     bild += text(x, oben, k ? q.uhr : "jetzt", 14.5, { anker: "middle", dicke: k ? 500 : 700, farbe: TEXT_2, platz })
-      + symbol(x - g / 2, oben + 5, g, q.art, q.tag, modus)
+      + symbol(x - g / 2, oben + 9, g, q.art, q.tag, modus)
       + text(x, y, alsGrad(q.temp), 19, { anker: "middle", dicke: 700, farbe: wertfarbe("temp", q.temp, modus, true), platz });
     if (mitProzent) bild += text(x, y + 20, prozentText(q), 14, { anker: "middle", dicke: 600, farbe: wertfarbe("regen", 1, modus, true), platz });
   }

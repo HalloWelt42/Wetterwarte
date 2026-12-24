@@ -580,7 +580,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: var(--a1);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.4px;
   padding: 1px var(--a2);
@@ -690,7 +690,7 @@ textarea {
 }
 .kal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 2px;
   flex: 1;
   min-height: 0;
@@ -830,6 +830,9 @@ textarea {
   line-height: 1.2rem;
   white-space: nowrap;
   overflow: hidden;
+}
+.kw-name .kurz {
+  display: none;
 }
 .kw-name {
   max-width: 100%;
@@ -996,7 +999,7 @@ textarea {
   position: absolute;
   right: 3px;
   top: 3px;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   color: var(--text-3);
   background: color-mix(in srgb, var(--flaeche) 70%, transparent);
   padding: 0 4px;
@@ -1140,7 +1143,7 @@ textarea {
   position: absolute;
   right: 3px;
   bottom: 3px;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   color: var(--text-3);
   background: color-mix(in srgb, var(--flaeche) 70%, transparent);
   padding: 0 4px;
@@ -1537,10 +1540,45 @@ textarea {
 .radar-zeit.vorhersage {
   color: var(--warn);
 }
-.radar-legende {
+/* Rahmen der großen Karte: --fuss ist der Platz, den Feld und Legenden unten frei lassen */
+.kartenrahmen {
+  --fuss: 34px;
+  flex: 1;
+  position: relative;
+  margin: var(--a4);
+  min-height: 0;
+  container: karte / inline-size;
+}
+.kartenrahmen.mit-leiste {
+  --fuss: 98px;
+}
+/* Zoomtasten unter der Quellenzeile */
+.kartenrahmen .maplibregl-ctrl-top-right {
+  top: 12px;
+}
+.ebenenfeld {
+  position: absolute;
+  left: var(--a4);
+  top: var(--a4);
+  width: 236px;
+  max-height: calc(100% - var(--a4) - var(--fuss));
+  overflow-y: auto;
+  z-index: 2;
+  box-shadow: var(--schatten-2);
+}
+/* Legenden stehen übereinander, so viele wie gerade gebraucht werden */
+.kartenlegenden {
   position: absolute;
   right: var(--a4);
-  bottom: 34px;
+  bottom: var(--fuss);
+  z-index: 1; /* unter dem Ebenenfeld, damit in schmalen Fenstern kein Schalter verdeckt wird */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--a1);
+  pointer-events: none;
+}
+.radar-legende {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -1551,18 +1589,13 @@ textarea {
   box-shadow: var(--schatten-1);
   backdrop-filter: blur(6px);
 }
-/* Mit Abspielleiste stehen die Legenden darüber */
-.radar-leiste ~ .radar-legende,
-.radar-leiste ~ .temp-legende {
-  bottom: 98px;
-}
 .radar-legende .rl-titel {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-2);
   margin-right: 5px;
 }
 .radar-legende .rl-chip {
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
   color: #fff;
   padding: 1px 4px;
@@ -1585,11 +1618,8 @@ textarea {
   pointer-events: none;
   box-shadow: var(--schatten-1);
 }
-/* Temperatur-Legende (Farbverlauf) - unten links. */
+/* Temperatur-Legende (Farbverlauf) */
 .temp-legende {
-  position: absolute;
-  left: var(--a4);
-  bottom: 34px;
   width: 190px;
   padding: 6px 9px 5px;
   border-radius: var(--r2);
@@ -1599,7 +1629,7 @@ textarea {
   backdrop-filter: blur(6px);
 }
 .temp-legende .tl-titel {
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-2);
 }
 .temp-legende .tl-bar {
@@ -1622,10 +1652,13 @@ textarea {
     #a50026 100%
   );
 }
+.temp-legende .tl-marks i {
+  font-style: normal;
+}
 .temp-legende .tl-marks {
   display: flex;
   justify-content: space-between;
-  font-size: 0.56rem;
+  font-size: 0.7rem;
   color: var(--text-3);
 }
 
@@ -2117,8 +2150,8 @@ textarea {
   .seite { padding: var(--a4); }
   /* Karten-Steuerung entzerren: Radar-Leiste ganz unten, Legenden eine Reihe darueber. */
   .radar-leiste { bottom: 8px; }
-  .radar-legende,
-  .temp-legende { bottom: 58px; }
+  .kartenrahmen { --fuss: 8px; }
+  .kartenrahmen.mit-leiste { --fuss: 66px; }
 }
 
 /* ============================================================ gridstack-Integration */
@@ -2449,6 +2482,7 @@ button.nav-eintrag {
   gap: var(--a2);
 }
 .krypto-karte {
+  font: inherit;
   display: flex;
   align-items: center;
   gap: var(--a3);
@@ -2660,8 +2694,25 @@ button.nav-eintrag {
 
 /* ============================================================ Schmale Kacheln
    Steht am Ende, damit es die Grundregeln der Kacheln überschreibt. Gemessen wird die Innenbreite der Kachel. */
+.kal-kopf { font-size: min(1rem, 14cqi); white-space: nowrap; }
 .uhr-zeit { font-size: min(2.6rem, 19cqi); }
 .uhr-gross-zeit { font-size: min(4rem, 32cqi); }
 @container kachel (max-width: 150px) {
-  .kw-titel { font-size: 0.66rem; letter-spacing: 0; }
+  /* Sieben Spalten brauchen die ganze Breite der Kachel */
+  .kal-grid { --breite: calc(100cqi + 2 * (var(--a4) - 4px)); margin-inline: calc(4px - var(--a4)); column-gap: 0; }
+  .kal-zelle { font-size: min(0.82rem, var(--breite) * 0.11); }
+  .kal-wt { font-size: min(0.7rem, var(--breite) * 0.12); }
+  .kw-titel { font-size: 0.7rem; letter-spacing: 0; }
+  .kw-name .lang { display: none; }
+  .kw-name .kurz { display: inline; }
+}
+@container kachel (max-width: 120px) {
+  .kal-wt .rest { display: none; }
+}
+/* Schmale Karte: Der Umschalter zeigt nur seine Symbole, die Zeitangabe kürzt ab statt hinauszulaufen */
+@container karte (max-width: 620px) {
+  .radar-modus button { font-size: 0; gap: 0; }
+  .radar-modus button i { font-size: 0.8rem; }
+  .radar-zeit { flex-basis: 8rem; min-width: 0; }
+  .radar-zeit span { overflow: hidden; text-overflow: ellipsis; }
 }
