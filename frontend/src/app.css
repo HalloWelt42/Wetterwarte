@@ -651,6 +651,7 @@ textarea {
 /* Jahresmesswerte-Kachel */
 .jm-kopf {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--a2);
@@ -863,20 +864,28 @@ textarea {
   min-height: 0;
   position: relative;
   overflow: hidden;
+  /* Kacheln richten sich nach ihrer eigenen Breite, nicht nach dem Fenster (@container kachel) */
+  container: kachel / inline-size;
   box-shadow: var(--schatten-1);
   transition: border-color var(--schnell);
 }
 .kachel-w:hover {
   border-color: var(--rand-stark);
 }
+/* Griff und Werkzeuge erscheinen beim Überfahren und liegen über dem Kopf: Solange sie unsichtbar sind, gehört
+   der Überschrift die ganze Breite. */
 .kw-kopf {
+  --werkz-breite: calc(3 * 26px + 2 * 2px);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--a2);
+  min-height: 26px;
   margin-bottom: var(--a2);
   cursor: grab;
 }
 .kw-griffpunkte {
+  position: absolute;
+  left: calc(-1 * var(--a3));
   color: var(--text-3);
   opacity: 0;
   transition: opacity var(--schnell);
@@ -890,11 +899,19 @@ textarea {
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: var(--text-3);
-  display: flex;
-  align-items: center;
-  gap: var(--a2);
+  flex: 1;
   min-width: 0;
+  /* Genau eine Zeile hoch: Passt der Ort nicht mehr neben den Namen, bricht er um und verschwindet ganz */
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--a2);
+  height: 1.2rem;
+  line-height: 1.2rem;
   white-space: nowrap;
+  overflow: hidden;
+}
+.kw-name {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -906,14 +923,23 @@ textarea {
   font-size: 0.82rem;
 }
 .kw-werkz {
-  margin-left: auto;
+  position: absolute;
+  right: 0;
   display: flex;
   gap: 2px;
   opacity: 0;
-  transition: opacity var(--schnell);
+  pointer-events: none;
 }
-.kachel-w:hover .kw-werkz {
+/* Nur das Einblenden ist weich: Beim Verlassen braucht der Titel den Platz sofort */
+.kachel-w:hover .kw-werkz,
+.kw-werkz:focus-within {
   opacity: 1;
+  transition: opacity var(--schnell);
+  pointer-events: auto;
+}
+.kachel-w:hover .kw-titel,
+.kw-kopf:focus-within .kw-titel {
+  margin-right: calc(var(--werkz-breite) + var(--a1));
 }
 .kw-werkz .icon-knopf {
   width: 26px;
@@ -1860,6 +1886,7 @@ textarea {
 /* Barometer-Tendenz */
 .baro-wert {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--a2);
 }
@@ -1869,6 +1896,7 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 .tendenz {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: var(--a1);
@@ -3198,4 +3226,59 @@ button.nav-eintrag {
 .karte-ohne i {
   font-size: 26px;
   opacity: 0.6;
+}
+
+/* ============================================================ Schmale Kacheln
+   Steht am Ende, damit es die Grundregeln der Kacheln überschreibt. Gemessen wird die Innenbreite der Kachel. */
+.uhr-zeit { font-size: min(2.6rem, 19cqi); }
+.uhr-gross-zeit { font-size: min(4rem, 32cqi); }
+@container kachel (max-width: 200px) {
+  .gauge-zeile {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--a2);
+  }
+  .gauge-zeile .spalte {
+    width: 100%;
+    gap: var(--a1);
+    text-align: center;
+  }
+  .gauge-zeile .lq-kopf { margin-bottom: 0; }
+  .gauge-zeile .lq-gitter { column-gap: var(--a3); }
+  .kv-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kv > i { display: none; }
+  .aktuell-haupt { gap: var(--a2); }
+  .aktuell-haupt .mc.gross { width: 52px; height: 52px; }
+  .mond-haupt { gap: var(--a3); }
+  .tag { padding: 1px 0; }
+  .tag .mc.klein { width: 24px; height: 24px; }
+  .pollen-tab { padding: 5px 2px; font-size: 0.72rem; }
+  .pollen-info { min-width: 0; }
+  .pollen-pegel { justify-content: flex-end; }
+  .pegel-bahn { display: none; }
+  .pegel-label { white-space: normal; }
+}
+@container kachel (max-width: 150px) {
+  .kw-titel { font-size: 0.66rem; letter-spacing: 0; }
+  .gauge { width: 80px; height: 50px; }
+  .gauge .gwert { font-size: 1.1rem; }
+  .gauge-zeile .lq-gitter { column-gap: var(--a2); }
+  .lq-stufe { font-size: 0.85rem; }
+  .mond-haupt { gap: var(--a2); }
+  .mond-gross { font-size: 2.3rem; }
+  .mond-prozent { font-size: 1.4rem; }
+  .pollen-tabs { flex-wrap: wrap; }
+  .tag { grid-template-columns: 2.1rem 20px 1fr; gap: var(--a1); font-size: 0.85rem; }
+  .tag .mc.klein { width: 20px; height: 20px; }
+  .tag .temp-band { display: none; }
+  .jm-badge { display: none; }
+  .pollen-region .dimm { display: none; }
+  .warnbanner { gap: var(--a2); padding: var(--a2); }
+  .warnbanner .wb-titel { font-size: 0.85rem; overflow-wrap: anywhere; hyphens: auto; }
+  .aktuell-haupt .mc.gross { width: 36px; height: 36px; }
+  .aktuell-haupt .temp-gross { font-size: 2.2rem; }
+  .aktuell-zustand { font-size: 0.85rem; }
+  .aktuell-gefuehlt { font-size: 0.72rem; }
+  .kv-gitter { gap: var(--a1) var(--a2); padding-top: var(--a1); }
+  .kv .kv-wert { font-size: 0.85rem; }
 }

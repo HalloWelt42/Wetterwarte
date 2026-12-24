@@ -34,7 +34,7 @@
 <div class="kachel-w">
   <div class="kw-kopf">
     <i class="fa-solid fa-grip-vertical kw-griffpunkte"></i>
-    <span class="kw-titel">{titel}{#if unter && !eigenerTitel}&nbsp;<span class="ort">{unter}</span>{/if}</span>
+    <span class="kw-titel" title={unter && !eigenerTitel ? `${titel}, ${unter}` : titel}><span class="kw-name">{titel}</span>{#if unter && !eigenerTitel}<span class="ort">{unter}</span>{/if}</span>
     <span class="kw-werkz">
       <HilfeLink topic={hilfeThema} />
       <button class="icon-knopf" title="Einstellungen" aria-label="Einstellungen" onclick={oeffneEinstellungen}><i class="fa-solid fa-sliders"></i></button>
