@@ -5,7 +5,7 @@
   import { einstellung } from "../../kern/gemeinsam";
   import { stunde } from "../../kern/zeit";
   import { beaufort, richtungLang, windWort, zahl } from "../format";
-  import { kommende } from "../rechnen";
+  import { kommende } from "../../kern/rechnen";
   import Linie from "../mikro/Linie.svelte";
   import { zeichneWind, type Windansicht } from "../../zeichnung/wind";
   import Zeichnung from "../../zeichnung/Zeichnung.svelte";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Kompakt } from "../typen";
+import type { Kompakt } from "../../kern/kompakt";
 import { lagebild, type Teil } from "./lagebild";
 import probe from "./probe.json";
 

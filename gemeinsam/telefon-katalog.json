@@ -135,7 +135,7 @@
       "titel": "Tage",
       "familie": "vorhersage",
       "symbol": "fa-calendar-week",
-      "beschreibung": "Vorhersage bis 7 Tage mit Temperaturband",
+      "beschreibung": "Vorhersage bis 7 Tage mit Temperatur und Regen",
       "groessen": [
         "1x1",
         "1x3",
@@ -325,7 +325,7 @@
       "titel": "Warnungen",
       "familie": "unwetter",
       "symbol": "fa-triangle-exclamation",
-      "beschreibung": "Amtliche Warnungen; klein nur Stufe und Anzahl, Tippen zeigt alles",
+      "beschreibung": "Amtliche Warnungen mit Stufe und Zeitraum, Tippen zeigt alles",
       "groessen": [
         "1x1",
         "2x1",

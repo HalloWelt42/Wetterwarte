@@ -7,7 +7,7 @@
   import { form } from "../kachelprops";
   import { einstellung } from "../../kern/gemeinsam";
   import { pollenPunkte, pollenWortKurz } from "../format";
-  import type { Pollenart } from "../typen";
+  import type { Pollenart } from "../../kern/kompakt";
   import KKopf from "../KKopf.svelte";
 
   let { kachel, daten }: KachelProps = $props();

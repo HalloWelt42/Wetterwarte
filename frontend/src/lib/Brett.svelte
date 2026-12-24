@@ -51,7 +51,7 @@
       {
         column: 12,
         cellHeight: 74,
-        margin: 6,
+        margin: 3,
         float: false,
         handle: ".kw-kopf",
         resizable: { handles: "se" },

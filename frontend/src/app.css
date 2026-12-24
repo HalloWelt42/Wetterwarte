@@ -37,6 +37,7 @@
   --r1: 6px;
   --r2: 10px;
   --r3: 14px;
+  --r-kachel: 8px;
   --zeile-h: 46px;
   --schnell: 0.12s ease;
 
@@ -856,7 +857,7 @@ textarea {
   background: var(--flaeche);
   color: var(--text);
   border: 1px solid var(--rand);
-  border-radius: var(--r3);
+  border-radius: var(--r-kachel);
   padding: var(--a3) var(--a4);
   display: flex;
   flex-direction: column;
@@ -941,6 +942,13 @@ textarea {
 .kw-kopf:focus-within .kw-titel {
   margin-right: calc(var(--werkz-breite) + var(--a1));
 }
+/* Steht das Bild bis unter den Kopf, liegt der Kopf darüber und ist hell */
+.kachel-w:has(.himmelbild) .kw-kopf {
+  z-index: 1;
+}
+.kachel-w:has(.himmelbild) :is(.kw-titel, .ort, .kw-griffpunkte, .kw-werkz *) {
+  color: #ffffff;
+}
 .kw-werkz .icon-knopf {
   width: 26px;
   height: 26px;
@@ -972,10 +980,6 @@ textarea {
   font-weight: 600;
   letter-spacing: -0.5px;
 }
-.temp-gross {
-  font-size: 3.2rem;
-  line-height: 1;
-}
 .temp-mittel {
   font-size: 1.6rem;
   line-height: 1;
@@ -989,147 +993,11 @@ textarea {
 .t-extrem { color: var(--t-extrem); }
 
 /* Aktuell-Kachel */
-.aktuell-haupt {
-  display: flex;
-  align-items: center;
-  gap: var(--a3);
-}
-.aktuell-haupt .mc {
-  flex: none;
-}
-.aktuell-block {
-  display: flex;
-  flex-direction: column;
-}
-.aktuell-zustand {
-  color: var(--text-2);
-  font-size: 0.92rem;
-}
-.aktuell-gefuehlt {
-  color: var(--text-3);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-}
 /* Kennwert-Gitter (Feuchte, Wind, Druck ...) */
-.kv-gitter {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: var(--a2) var(--a3);
-  margin-top: auto;
-  padding-top: var(--a3);
-}
-.kv {
-  display: flex;
-  align-items: center;
-  gap: var(--a2);
-  min-width: 0;
-}
-.kv > i,
-.kv > .mc {
-  color: var(--text-3);
-  width: 18px;
-  text-align: center;
-  flex: none;
-}
-.kv .kv-txt {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  min-width: 0;
-}
-.kv .kv-wert {
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-.kv .kv-lab {
-  font-size: 0.7rem;
-  color: var(--text-3);
-}
 
 /* ============================================================ Stundenvorhersage */
-.stunden {
-  display: flex;
-  gap: var(--a1);
-  overflow-x: auto;
-  padding-bottom: var(--a1);
-  flex: 1;
-  align-items: stretch;
-}
-.stunde {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 46px;
-  padding: var(--a1) 2px;
-  border-radius: var(--r1);
-}
-.stunde:hover {
-  background: var(--flaeche-2);
-}
-.stunde .zeit {
-  font-size: 0.72rem;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-.stunde .st-temp {
-  font-size: 0.92rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.stunde .st-regen {
-  font-size: 0.66rem;
-  color: var(--akzent);
-  font-variant-numeric: tabular-nums;
-}
 
 /* ============================================================ Tagesvorhersage */
-.tage {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-.tag {
-  display: grid;
-  grid-template-columns: 2.4rem 1.6rem 1fr 3.4rem;
-  align-items: center;
-  gap: var(--a2);
-  padding: var(--a1) 0;
-  border-bottom: 1px solid var(--rand);
-}
-.tag:last-child {
-  border-bottom: none;
-}
-.tag .wtag {
-  font-size: 0.86rem;
-  color: var(--text-2);
-}
-.tag .t-regen {
-  font-size: 0.66rem;
-  color: var(--akzent);
-  font-variant-numeric: tabular-nums;
-}
-.temp-band {
-  height: 6px;
-  border-radius: 3px;
-  position: relative;
-  background: var(--flaeche-3);
-}
-.temp-band > span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--t-kuehl), var(--t-warm));
-}
-.tag .hilo {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.88rem;
-}
-.tag .hilo .lo {
-  color: var(--text-3);
-}
 
 /* ============================================================ Karte / Overlay */
 .karten-flaeche {
@@ -1361,34 +1229,6 @@ textarea {
 }
 
 /* ============================================================ Warnungen */
-.warnbanner {
-  display: flex;
-  align-items: center;
-  gap: var(--a3);
-  padding: var(--a2) var(--a3);
-  border-radius: var(--r2);
-  border: 1px solid;
-  margin-bottom: var(--a2);
-}
-.warnbanner .mc,
-.warnbanner > i {
-  flex: none;
-}
-.warnbanner .wb-txt {
-  min-width: 0;
-}
-.warnbanner .wb-titel {
-  font-weight: 600;
-}
-.warnbanner .wb-zeit {
-  font-size: 0.78rem;
-  opacity: 0.85;
-  font-variant-numeric: tabular-nums;
-}
-.warnstufe-1 { background: var(--w1-weich); border-color: var(--w1); color: color-mix(in srgb, var(--w1) 70%, var(--text)); }
-.warnstufe-2 { background: var(--w2-weich); border-color: var(--w2); color: color-mix(in srgb, var(--w2) 70%, var(--text)); }
-.warnstufe-3 { background: var(--w3-weich); border-color: var(--w3); color: color-mix(in srgb, var(--w3) 75%, var(--text)); }
-.warnstufe-4 { background: var(--w4-weich); border-color: var(--w4); color: color-mix(in srgb, var(--w4) 75%, var(--text)); }
 .warn-punkt {
   width: 10px;
   height: 10px;
@@ -1425,67 +1265,6 @@ textarea {
   display: block;
 }
 
-/* Nowcast "Regen in x Minuten" */
-.nowcast-balken {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 54px;
-  margin-top: var(--a2);
-}
-.nowcast-balken .nb {
-  flex: 1;
-  background: var(--akzent);
-  border-radius: 2px 2px 0 0;
-  min-height: 3px;
-  opacity: 0.85;
-  cursor: crosshair;
-  transition: opacity 0.12s, filter 0.12s;
-}
-/* Der erste Balken ist "jetzt" und wird deutlich hervorgehoben. */
-.nowcast-balken .nb-jetzt {
-  background: var(--gut);
-  opacity: 1;
-}
-.nowcast-balken .nb-aktiv {
-  opacity: 1;
-  filter: brightness(1.25);
-}
-.nowcast-tip {
-  position: absolute;
-  top: -6px;
-  transform: translate(-50%, -100%);
-  background: var(--flaeche-2);
-  border: 1px solid var(--rand);
-  border-radius: var(--r1);
-  padding: 2px 7px;
-  font-size: 0.7rem;
-  white-space: nowrap;
-  display: flex;
-  gap: 5px;
-  align-items: baseline;
-  box-shadow: var(--schatten-1, 0 2px 8px rgba(0, 0, 0, 0.25));
-  pointer-events: none;
-  z-index: 2;
-}
-.nowcast-tip b {
-  font-variant-numeric: tabular-nums;
-}
-.nowcast-achse {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.66rem;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  margin-top: 2px;
-}
-.nowcast-text {
-  font-size: 0.92rem;
-}
-.nowcast-text b {
-  color: var(--akzent);
-}
 
 /* Blitze-Liste */
 .blitz-zahl {
@@ -2544,6 +2323,13 @@ textarea {
   background: color-mix(in srgb, #0d1b2e 42%, transparent);
   border-color: color-mix(in srgb, #ffffff 16%, transparent);
   color: #eef4fb;
+  /* Auch Zeichnungen und Nebentexte richten sich nach dem dunklen Glas */
+  --text: #eef4fb;
+  --text-2: #c3cfdc;
+  --text-3: #a9b7c6;
+  --flaeche: #1d2c40;
+  --flaeche-2: color-mix(in srgb, #ffffff 10%, transparent);
+  --flaeche-3: color-mix(in srgb, #ffffff 16%, transparent);
 }
 .atmo.nacht-klar .kw-titel,
 .atmo.regen .kw-titel,
@@ -2699,7 +2485,7 @@ textarea {
   display: flex;
   /* Auf die runde Kachelform clippen, damit die Glas-Kacheln (backdrop-filter)
      keine eckigen Ecken durchblenden. */
-  border-radius: var(--r3);
+  border-radius: var(--r-kachel);
 }
 .grid-stack-item-content > .kachel-w {
   flex: 1;
@@ -2720,7 +2506,7 @@ button.nav-eintrag {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--a4);
+  padding: 0 var(--a4) var(--a4);
 }
 .brett-wrap > .grid-stack {
   min-height: 100%;
@@ -2729,7 +2515,7 @@ button.nav-eintrag {
 /* Ablage-Platzhalter beim Ziehen/Umgroessern: blaue Strichlinie, abgerundet */
 .grid-stack > .grid-stack-placeholder > .placeholder-content {
   border: 2px dashed var(--akzent);
-  border-radius: var(--r3);
+  border-radius: var(--r-kachel);
   background: color-mix(in srgb, var(--akzent) 8%, transparent);
   inset: 0;
   margin: 0;
@@ -2741,7 +2527,7 @@ button.nav-eintrag {
 /* Gezogene Kachel abgerundet halten (Ecken sauber) */
 .grid-stack-item.ui-draggable-dragging .kachel-w,
 .grid-stack-item.grid-stack-item-moving .kachel-w {
-  border-radius: var(--r3);
+  border-radius: var(--r-kachel);
   overflow: hidden;
 }
 /* Ueberlagerung + rechtes Seiten-Panel (Kachel hinzufuegen) */
@@ -3245,13 +3031,7 @@ button.nav-eintrag {
   }
   .gauge-zeile .lq-kopf { margin-bottom: 0; }
   .gauge-zeile .lq-gitter { column-gap: var(--a3); }
-  .kv-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kv > i { display: none; }
-  .aktuell-haupt { gap: var(--a2); }
-  .aktuell-haupt .mc.gross { width: 52px; height: 52px; }
   .mond-haupt { gap: var(--a3); }
-  .tag { padding: 1px 0; }
-  .tag .mc.klein { width: 24px; height: 24px; }
   .pollen-tab { padding: 5px 2px; font-size: 0.72rem; }
   .pollen-info { min-width: 0; }
   .pollen-pegel { justify-content: flex-end; }
@@ -3268,17 +3048,6 @@ button.nav-eintrag {
   .mond-gross { font-size: 2.3rem; }
   .mond-prozent { font-size: 1.4rem; }
   .pollen-tabs { flex-wrap: wrap; }
-  .tag { grid-template-columns: 2.1rem 20px 1fr; gap: var(--a1); font-size: 0.85rem; }
-  .tag .mc.klein { width: 20px; height: 20px; }
-  .tag .temp-band { display: none; }
   .jm-badge { display: none; }
   .pollen-region .dimm { display: none; }
-  .warnbanner { gap: var(--a2); padding: var(--a2); }
-  .warnbanner .wb-titel { font-size: 0.85rem; overflow-wrap: anywhere; hyphens: auto; }
-  .aktuell-haupt .mc.gross { width: 36px; height: 36px; }
-  .aktuell-haupt .temp-gross { font-size: 2.2rem; }
-  .aktuell-zustand { font-size: 0.85rem; }
-  .aktuell-gefuehlt { font-size: 0.72rem; }
-  .kv-gitter { gap: var(--a1) var(--a2); padding-top: var(--a1); }
-  .kv .kv-wert { font-size: 0.85rem; }
 }

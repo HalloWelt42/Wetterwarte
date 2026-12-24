@@ -1,31 +1,20 @@
 <script lang="ts">
-  import { meteocon } from "../../../kern/icons";
+  // Aktuell: der Himmel über dem Ort füllt die ganze Kachel, darauf Temperatur, Zustand und die gewählten Kennzahlen.
   import type { OrtDaten } from "../../ortdaten.svelte";
-  import { tipp } from "../../tipp";
-  import { begriffe } from "../../../kern/begriffe";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { jetztwerte } from "../../../kern/szene";
+  import { uhr } from "../../../kern/uhr.svelte";
+  import { zeichneJetzt } from "../../../zeichnung/jetzt";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { conf = {}, daten }: { conf?: Record<string, any>; daten: OrtDaten } = $props();
 
-  // Pro-Kachel-Einstellungen (mit sinnvollen Standardwerten, wenn nicht gesetzt).
-  const kennzahlen = $derived((conf.kennzahlen as string[]) ?? ["feuchte", "wind", "druck", "sicht", "taupunkt", "bewoelkung"]);
-
-  const jetzt = $derived(daten.basis!.aktuell);
+  const ALLE = ["feuchte", "wind", "druck", "sicht", "taupunkt", "bewoelkung"];
+  const KOPF = 38; // px, so hoch ist der Kopf der Kachel über dem Bild
+  const gewaehlt = $derived((conf.kennzahlen as string[] | undefined) ?? ALLE);
+  const werte = $derived(jetztwerte(daten.kompakt!, new Date(uhr.bildzeit), ALLE.filter((k) => gewaehlt.includes(k))));
 </script>
 
-<div class="aktuell-haupt">
-  <img class="mc gross" src={meteocon(jetzt.icon)} alt="" />
-  <div class="aktuell-block">
-    <span class="temp temp-gross {jetzt.tempKlasse}">{jetzt.temperatur}&deg;</span>
-    <span class="aktuell-zustand">{jetzt.zustandText}</span>
-    <span class="aktuell-gefuehlt">Gefühlt {jetzt.gefuehlt}&deg; &middot; Tageshoch {jetzt.tageshoch}&deg;</span>
-  </div>
-</div>
-<div class="kv-gitter">
-  {#if kennzahlen.includes("feuchte")}<div class="kv"><i class="fa-solid fa-droplet"></i><span class="kv-txt"><span class="kv-wert">{jetzt.feuchte} %</span><span class="kv-lab">Feuchte</span></span></div>{/if}
-  {#if kennzahlen.includes("wind")}<div class="kv"><i class="fa-solid fa-wind"></i><span class="kv-txt"><span class="kv-wert">{jetzt.wind} km/h</span><span class="kv-lab">Wind {jetzt.windRichtung}</span></span></div>{/if}
-  {#if kennzahlen.includes("druck")}<div class="kv"><i class="fa-solid fa-gauge"></i><span class="kv-txt"><span class="kv-wert">{jetzt.druck} hPa</span><span class="kv-lab">Druck</span></span></div>{/if}
-  {#if kennzahlen.includes("sicht")}<div class="kv"><i class="fa-solid fa-eye"></i><span class="kv-txt"><span class="kv-wert">{jetzt.sicht} km</span><span class="kv-lab">Sicht</span></span></div>{/if}
-  {#if kennzahlen.includes("taupunkt")}<div class="kv"><i class="fa-solid fa-temperature-half"></i><span class="kv-txt"><span class="kv-wert">{jetzt.taupunkt}&deg;</span><span class="kv-lab" use:tipp={begriffe.taupunkt}>Taupunkt</span></span></div>{/if}
-  {#if kennzahlen.includes("bewoelkung")}<div class="kv"><i class="fa-solid fa-cloud"></i><span class="kv-txt"><span class="kv-wert">{jetzt.bewoelkung} %</span><span class="kv-lab">Bewölkung</span></span></div>{/if}
-</div>
+{#if werte}
+  <div class="himmelbild"><Zeichenflaeche ganz ab={[370, 290]} zeichne={(b, h, modus, k) => zeichneJetzt(werte, b, h, modus, KOPF / k)} /></div>
+{/if}

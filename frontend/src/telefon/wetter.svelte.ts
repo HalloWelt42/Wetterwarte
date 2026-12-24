@@ -4,7 +4,7 @@
 // Verbindung; dann sagt der Zustand "alt", nie werden Werte erfunden.
 import { holeMitMeta } from "../kern/api";
 import { lies, schreib } from "../kern/speicher";
-import type { Kompakt } from "./typen";
+import type { Kompakt } from "../kern/kompakt";
 
 export const TAKT_MS = 5 * 60_000;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import probe from "./lage/probe.json";
+import probe from "../telefon/lage/probe.json";
 import { beginnZeit, hinweisUnter, kaumRegen, regenAb, regenAbText, regenHeute } from "./rechnen";
-import type { Ereignis, Kompakt, Regen } from "./typen";
+import type { Ereignis, Kompakt, Regen } from "./kompakt";
 
 // Echte Antwort als Gerüst, Regen je Fall gesetzt: jetzt ist 04:30 Uhr, die laufende Stunde beginnt um 04:00.
 const JETZT = "2026-12-24T04:30:00+01:00";

@@ -21,7 +21,7 @@
   import { ladeLayouts, layoutState, setzeAktiv } from "./lib/layout.svelte";
   import { ladeWetter, wetter } from "./lib/wetter.svelte";
   import { ladeOrte, startOrt, orteState } from "./kern/orte.svelte";
-  import { stil } from "./lib/stil.svelte";
+  import { stimmung } from "./lib/stimmung";
   import { hilfe } from "./lib/hilfeStore.svelte";
   import { lies, schreib } from "./kern/speicher";
   import { fassung, fassungVerfolgen, neuLadenAufhalten, ruhig } from "./kern/fassung.svelte";
@@ -82,14 +82,7 @@
     modalWarOffen = modalOffen;
   });
 
-  function stimmungFuer(icon?: string): string {
-    if (!icon) return "tag-klar";
-    if (icon.includes("night")) return "nacht-klar";
-    if (icon.startsWith("rain") || icon.startsWith("drizzle") || icon.startsWith("thunder")) return "regen";
-    if (icon.startsWith("overcast") || icon === "cloudy" || icon.startsWith("fog")) return "tag-wolkig";
-    return "tag-klar";
-  }
-  const appKlasse = $derived(stil.atmo ? `app atmo ${stimmungFuer(wetter.aktuell?.icon)}` : "app");
+  const appKlasse = $derived(stimmung() ? `app atmo ${stimmung()}` : "app");
 </script>
 
 <div class={appKlasse}>

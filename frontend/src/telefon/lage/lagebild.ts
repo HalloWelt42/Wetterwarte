@@ -6,7 +6,7 @@ import { zustandText } from "../../kern/wetterbild";
 import { tageZwischen, wochentag } from "../blaetter/datum";
 import { uvZahl } from "../blaetter/worte";
 import { grad, pollenWort, zahl } from "../format";
-import type { Kompakt, Stunde, Tag } from "../typen";
+import type { Kompakt, Stunde, Tag } from "../../kern/kompakt";
 import regeln from "./regeln.json";
 
 /** Ein Stück Text; mit temp färbt die Oberfläche es nach der Temperaturstufe. */

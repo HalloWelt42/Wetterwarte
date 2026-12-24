@@ -7,7 +7,7 @@
   import { uhrzeit } from "../../kern/zeit";
   import { oeffne } from "../ansicht.svelte";
   import { konto } from "../meldungen/konto.svelte";
-  import type { Ereignis, Kompakt } from "../typen";
+  import type { Ereignis, Kompakt } from "../../kern/kompakt";
   import { kalendertag, tagNah } from "./datum";
 
   let { daten, zone }: { daten: Kompakt; zone: string } = $props();

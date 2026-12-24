@@ -3,12 +3,12 @@
   // bei Ausfall der Quelle "Warnlage unbekannt" (nie stillschweigend nichts). Ohne amtliche Warnung steht hier,
   // was als Nächstes kommt (Regen, Gewitter, Sturm aus der Lage), Tippen öffnet "Was kommt".
   import { vorZeit } from "../kern/zeit";
-  import { warnZeitraum } from "./kacheln/warnzeit";
+  import { warnZeitraum } from "../kern/warnzeit";
   import { uhr } from "../kern/uhr.svelte";
   import { oeffne } from "./ansicht.svelte";
-  import type { Kompakt } from "./typen";
+  import type { Kompakt } from "../kern/kompakt";
   import { meldekatalog } from "../kern/gemeinsam";
-  import { hinweisUnter } from "./rechnen";
+  import { hinweisUnter } from "../kern/rechnen";
 
   let { daten }: { daten: Kompakt } = $props();
 

@@ -4,7 +4,7 @@
   import { zustandText } from "../../kern/wetterbild";
   import { beaufort, grad, richtungLang, uvWort, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { heute, regenAbText } from "../rechnen";
+  import { heute, regenAbText } from "../../kern/rechnen";
   import Symbol from "../Symbol.svelte";
   import Begriffe from "./bausteine/Begriffe.svelte";
   import Hinweis from "./bausteine/Hinweis.svelte";

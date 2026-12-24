@@ -4,7 +4,7 @@
   import type { KachelProps } from "../kachelprops";
   import { uhrzeit } from "../../kern/zeit";
   import { zahl } from "../format";
-  import { beginnZeit, kaumRegen, regenAb } from "../rechnen";
+  import { beginnZeit, kaumRegen, regenAb } from "../../kern/rechnen";
   import { zeige } from "../ansicht.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   import Symbol from "../Symbol.svelte";

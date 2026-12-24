@@ -22,7 +22,8 @@ Das gilt unter anderem für:
 - **Temperaturverlauf** und **Luftdruck** (Kurven über die Zeit),
 - **Klima-Diagramm** (Monatsmittel und Niederschlag),
 - **Jahresmesswerte** (aufgezeichnete Monatswerte),
-- **Regen-Nowcast** (Balken je Zeitschritt).
+- **Stundenvorhersage** (Temperatur, Zustand und Regen je Stunde),
+- **Regen** (Stärke je Zeitschritt).
 
 ## Aktueller Wert ist hervorgehoben
 
@@ -31,7 +32,7 @@ Wo es sinnvoll ist, hebt das Diagramm den aktuellen Bezug hervor:
 - In den Zeitkurven markiert eine **grüne Linie** den Punkt "jetzt".
 - Im Klima- und Jahresmesswerte-Diagramm ist der **laufende Monat** farbig und
   fett hervorgehoben.
-- Im Regen-Nowcast ist der erste Balken ("jetzt") grün.
+- In der Stundenvorhersage steht der Strich auf "jetzt", bis du mit dem Zeiger darüberfährst.
 
 ## Sonne
 

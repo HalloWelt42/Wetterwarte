@@ -1,6 +1,6 @@
 <script lang="ts">
   // Stand eines Datenbereichs am Ende eines Blatts, in Ortszeit; bei altem Stand mit Hinweis.
-  import type { Bereich } from "../../typen";
+  import type { Bereich } from "../../../kern/kompakt";
   import { uhr } from "../../../kern/uhr.svelte";
   import { uhrzeit } from "../../../kern/zeit";
   import { kalendertag, tagNah, vorLang } from "../datum";

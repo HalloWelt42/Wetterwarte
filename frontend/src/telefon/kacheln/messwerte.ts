@@ -5,7 +5,7 @@ import { DRUCK_STABIL_HPA } from "../../kern/grenzen";
 import { telefonKatalog } from "../../kern/gemeinsam";
 import { grad, richtungLang, zahl } from "../format";
 import { tempKlasse } from "../mikro/geometrie";
-import type { Kompakt, Stunde } from "../typen";
+import type { Kompakt, Stunde } from "../../kern/kompakt";
 
 /** Zeile unter dem Wert: Text, optional mit einer fetten Zahl dahinter. */
 export interface Zusatz {

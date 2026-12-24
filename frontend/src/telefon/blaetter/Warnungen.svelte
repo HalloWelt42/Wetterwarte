@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { warnlage } from "../rechnen";
+  import { warnlage } from "../../kern/rechnen";
   // Blatt Warnungen: jede amtliche Warnung mit allen Einzelheiten (Stufe, Ereignis, Überschrift,
   // Zeitraum in Ortszeit, Beschreibung). Ohne Warnung ein ruhiger Hinweis; fällt die Quelle aus,
   // steht "Warnlage unbekannt" mit dem letzten Stand da, nie stillschweigend nichts.

@@ -6,9 +6,9 @@
   import { meldekatalog } from "../../kern/gemeinsam";
   import { ansicht, oeffne, wischeSeite } from "../ansicht.svelte";
   import { grad, richtung } from "../format";
-  import { warnZeitraum } from "../kacheln/warnzeit";
+  import { warnZeitraum } from "../../kern/warnzeit";
   import { tempVar } from "../mikro/geometrie";
-  import { hinweisUnter } from "../rechnen";
+  import { hinweisUnter } from "../../kern/rechnen";
   import { standVon } from "../wetter.svelte";
   import { wischen } from "../wischen";
   import { lagebild, type Teil } from "../lage/lagebild";

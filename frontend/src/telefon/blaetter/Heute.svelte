@@ -7,7 +7,7 @@
   import { zustandText } from "../../kern/wetterbild";
   import { beaufort, grad, uvWort, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { beginnZeit, regenHeute } from "../rechnen";
+  import { beginnZeit, regenHeute } from "../../kern/rechnen";
   import Linie from "../mikro/Linie.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   import Symbol from "../Symbol.svelte";

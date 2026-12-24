@@ -72,26 +72,26 @@ vom Backend gelesen (`backend/src/wetterwarte/gemeinsam.py`):
 - `telefon-katalog.json`: Seiten, Familien, Kacheltypen (Titel, Symbol, Beschreibung, erlaubte
   Größen, erlaubte Seiten, Einstellungen), allgemeine Vorlage je Seite, Vorlagen je Profilname
   (Unwetter, Garten, Reise).
-- `wettercodes.json`: WMO-Wettercode zu Wettersymbol (Tag, Nacht) und Text. Ob es jetzt gerade regnet, entscheidet
+- `wettercodes.json`: WMO-Wettercode zu Wettersymbol (Tag, Nacht), Text und Art der eigenen Zeichnung. Ob es jetzt gerade regnet, entscheidet
   das Radar, wo es hinreicht (Backend `wettercode.radar_code`), sonst das Modell.
 
 ## Telefon-Kachelkatalog
 
 | Typ | Seiten | Größen | Inhalt |
 |---|---|---|---|
-| `jetzt` | Wetter | 1x1, 2x1, 3x1, 2x2, 3x2 | Temperatur, Zustand, gefühlt, Hoch und Tief; 3x2 mit Feuchte, Wind, Regen. |
+| `jetzt` | Wetter | 1x1, 2x1, 3x1, 2x2, 3x2 | Der Himmel über dem Ort (Tageszeit, Bewölkung, Regen, Schnee, Nebel, Gewitter, Mondphase), darauf Temperatur und Zustand, ab 2x1 gefühlt, Hoch und Tief, ab 2x2 Wind, Feuchte, Druck, Sicht. |
 | `messwert` | beide | 1x1, 2x1, 3x1 | Ein Wert (gefühlt, Feuchte, Taupunkt, Luftdruck, Sicht, Bewölkung, Regen heute, Böen) mit Verlauf 24 h bzw. 48 h aus den Stundenwerten. |
 | `heute` | Wetter | 2x1, 3x1 | Tagesspanne mit Jetzt-Marke, Regen ab wann, Sonne bis wann. |
-| `stunden` | Wetter | 2x1, 3x1, 3x2, 3x3 | 4, 6, 12 oder 24 Stunden; ab 3x2 als Verlauf mit Regensäulen, 3x3 mit Wind. |
-| `tage` | Wetter | 1x1, 1x3, 2x2, 3x2, 3x3 | morgen, 5 schmal, 4, 5 mit Band, 7 mit Band und Regen. |
-| `regen` | Wetter | 1x1, 2x1, 3x1 | Kurzfrist 2 h: "trocken bis", "Regen in", Säulen. |
+| `stunden` | Wetter | 2x1, 3x1, 3x2, 3x3 | 4, 6, 12 oder 24 Stunden; ab 3x2 als Verlauf mit Temperaturfarbe, Regensäulen und dunkler Nacht, 3x3 mit Wind. |
+| `tage` | Wetter | 1x1, 1x3, 2x2, 3x2, 3x3 | 1x1 morgen, 1x3 sieben Zeilen, sonst Säulen von Tief bis Hoch mit Regenmenge: 2x2 sechs, 3x2 und 3x3 sieben Tage. |
+| `regen` | Wetter | 1x1, 2x1, 3x1 | Kurzfrist 2 h: "trocken bis", "Regen in"; Schleier hängen aus der Wolkendecke, je stärker, desto länger. |
 | `wind` | Wetter | 1x1, 2x1, 2x2 | Kompass, Windsack oder Baum (Einstellung `ansicht`), jeweils mit Wert, Böen und Richtung oder Windstärke. Gezeichnet in `src/zeichnung/wind.ts`, dieselbe Zeichnung wie am Desktop. |
 | `uv` | Gesundheit | 1x1, 2x1, 3x1, 2x2 | Bogen mit Wert und Wort, Tageskurve mit Höchstwert. |
 | `luft` | Gesundheit | 1x1, 2x1, 2x2, 3x1, 3x2 | Index als Ring, Schadstoffe als Balken. |
 | `pollen` | Gesundheit | 1x1, 2x1, 2x2, 1x3, 3x2, 3x3 | Gewählte Allergien zuerst, Stufenpunkte, ab 3x2 heute und morgen. |
 | `sonne` | beide | 1x1, 2x1, 3x1 | Nächstes Ereignis, Bogen, Tageslänge und Änderung zu morgen. |
 | `mond` | Wetter | 1x1, 2x1 | Scheibe, Anteil, Phase, Vollmond in Tagen. |
-| `warnungen` | Wetter | 1x1, 2x1, 3x1, 3x2 | 1x1 nur Stufe und Anzahl (Tippen zeigt alles), 2x1 mit Ereignis, 3x1 oberste Warnung, 3x2 bis drei. |
+| `warnungen` | Wetter | 1x1, 2x1, 3x1, 3x2 | Fläche in Warnfarbe, Zeichen, Treppe für die Stufe, Zeitraum und Balken, wie viel davon um ist; 3x2 bis drei untereinander. |
 | `blitze` | Wetter | 1x1, 2x1, 2x2 | Anzahl, nächster Abstand, Richtung, Ringe; Umkreis einstellbar. |
 | `radar` | Wetter | 2x2, 3x2, 3x3 | Kartenausschnitt mit dem letzten gemessenen Radarbild, ohne Kartenbibliothek. |
 | `monat` | Wetter | 2x1, 3x1, 3x2 | Laufender Monat gegen das Klimamittel, Abweichung je Monat. |
@@ -127,9 +127,11 @@ frontend/
   index.html            Desktop-Einstieg (mit Weiche für Telefone)
   telefon.html          Telefon-Einstieg, eigenes Bündel (kein gridstack, MapLibre nur im Karten-Reiter)
   src/kern/             gemeinsam: api, datenquelle, orte, fassung, uhr, zeit, mond, kennung,
-                        gemeinsam (Katalog, Wettercodes), wetterbild, icons, speicher, begriffe, wind
-  src/zeichnung/        Zeichnungen aus Werten für Telefon und Desktop: farben, svg (Werkzeug), himmel, wind,
-                        Zeichnung.svelte (Anzeige, hält unsichtbare Bewegung an)
+                        gemeinsam (Katalog, Wettercodes), wetterbild, icons, speicher, begriffe, wind, sonne,
+                        kompakt (Typen der Antwort), rechnen, warnzeit, szene (Antwort zu Zeichenwerten)
+  src/zeichnung/        Zeichnungen aus Werten für Telefon und Desktop: farben, svg (Werkzeug), himmel, mond,
+                        symbol, wind, jetzt, stunden, tage, regen, warnung (je eine Funktion: Werte, Breite, Höhe,
+                        Modus ergeben SVG-Text), Zeichnung.svelte (Anzeige, hält unsichtbare Bewegung an)
   src/telefon/
     Telefon.svelte      Wurzel: Seiten, Reiterleiste, Blätter, data-stufe und data-modus
     Seite.svelte        Kachelseite (Kopf, Warnband, Raster), wischt zur Nachbarseite

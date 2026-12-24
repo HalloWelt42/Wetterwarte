@@ -2,7 +2,7 @@
   // Wind als Kompass, Windsack oder Baum (Einstellung "ansicht"). In einer hohen Kachel trägt die Zeichnung alle
   // Werte selbst, in einer flachen steht das Bild links und die Werte als Schrift daneben, damit sie lesbar bleiben.
   import type { OrtDaten } from "../../ortdaten.svelte";
-  import { thema } from "../../thema.svelte";
+  import { zeichenmodus } from "../../stimmung";
   import { tipp } from "../../tipp";
   import { begriffe } from "../../../kern/begriffe";
   import { zeichneWind, type Windansicht } from "../../../zeichnung/wind";
@@ -23,9 +23,9 @@
 
 <div class="platz" class:schmal={breite < 170} bind:clientWidth={breite} bind:clientHeight={hoehe}>
   {#if hoch}
-    <Zeichnung svg={zeichneWind(ansicht, werte, "L", thema.wert)} />
+    <Zeichnung svg={zeichneWind(ansicht, werte, "L", zeichenmodus())} />
   {:else if hoehe > 0}
-    <div class="bild"><Zeichnung svg={zeichneWind(ansicht, werte, "bild", thema.wert)} /></div>
+    <div class="bild"><Zeichnung svg={zeichneWind(ansicht, werte, "bild", zeichenmodus())} /></div>
     <div class="werte">
       <div class="zahl"><b>{jetzt.wind}</b> <span class="dimm">km/h</span></div>
       <div class="klein-txt"><span use:tipp={begriffe.boeen}>Böen</span> <b class="tnum">{jetzt.boeen}</b></div>

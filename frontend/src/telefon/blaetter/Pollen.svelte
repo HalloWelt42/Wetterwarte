@@ -2,7 +2,7 @@
   // Blatt Pollen: Heute, Morgen und Übermorgen zum Umschalten, alle Arten mit Stufenpunkten und
   // Wort; die in der Kachel gewählten Allergien stehen oben.
   import type { KachelProps } from "../kachelprops";
-  import type { Pollenart } from "../typen";
+  import type { Pollenart } from "../../kern/kompakt";
   import { einstellung } from "../../kern/gemeinsam";
   import { pollenPunkte, pollenWort } from "../format";
   import Begriffe from "./bausteine/Begriffe.svelte";

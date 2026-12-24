@@ -12,7 +12,7 @@ große PostgreSQL zeichnet ausgewählte Stationen und Orte langfristig auf.
 - **Kachel-Dashboard**: Widgets per Drag-and-Drop anordnen und in der Größe ziehen; mehrere
   benannte Layouts (Zuhause, Garten, Reise, Unwetter) zum Umschalten.
 - **Viele Kacheltypen**: Aktuell, Stunden- und Tagesvorhersage, Pollenflug, Luftqualität,
-  Sonne und Mond, Wind, Luftdruck, Blitze, Regen-Nowcast, Uhr und Kalender, Klima-Diagramm,
+  Sonne und Mond, Wind, Luftdruck, Blitze, Regen, Uhr und Kalender, Klima-Diagramm,
   echte Jahresmesswerte und mehr.
 - **Große Karte**: Basiskarten (hell, dunkel, Satellit) mit umschaltbaren Ebenen - eigenes
   DWD-RADOLAN-Regenradar (gemessen plus Nowcast bis +2 h, wahlweise Live oder Animation),

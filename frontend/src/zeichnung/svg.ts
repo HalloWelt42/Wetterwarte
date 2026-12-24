@@ -1,7 +1,7 @@
 // Werkzeug für Zeichnungen aus Werten: Jede Zeichnung ist ein SVG-Text mit fester Einheit (Feld 122, Fuge 6, wie das
 // Raster am Telefon). Größer heißt, die ganze Zeichnung wird größer. Kleine Schrift wächst zusätzlich mit der
 // Schriftstufe (--stufe), höchstens bis zu dem Platz, den die Stelle hat.
-import { TEXT } from "./farben";
+import { TEXT, wertfarbe, type Farbreihe, type Modus } from "./farben";
 
 /** S, M und L tragen ihre Werte selbst (1x1, 2x1, 2x2 Felder); "bild" ist nur das Bild, die Werte stehen daneben. */
 export type Form = "S" | "M" | "L" | "bild";
@@ -9,7 +9,7 @@ export type Form = "S" | "M" | "L" | "bild";
 /** Breite und Höhe je Form. */
 export const MASSE: Record<Form, [number, number]> = { bild: [122, 122], S: [122, 122], M: [250, 122], L: [250, 250] };
 
-const ZEICHENBREITE = 0.56; // mittlere Zeichenbreite von Barlow in Schriftgrößen, vorsichtig gerechnet
+export const ZEICHENBREITE = 0.56; // mittlere Zeichenbreite von Barlow in Schriftgrößen, vorsichtig gerechnet
 
 let nummer = 0;
 /** Eindeutiger Name für Verläufe und Beschnitte; mehrere Zeichnungen stehen auf einer Seite. */
@@ -54,14 +54,18 @@ const schriftgroesse = (g: number, zeichen: number, s: Schrift): string => {
   return s.fest ? `${z(Math.min(g, s.platz ? hoechstens : g))}px` : `min(calc(${g}px * var(--stufe, 1)), ${z(hoechstens)}px)`;
 };
 
+/** Fremder Text (Warnungen, Ortsnamen) darf nie als Auszeichnung in die Seite gelangen. */
+export const sicher = (t: string): string => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 export function text(x: number, y: number, inhalt: string | number, g: number, s: Schrift = {}): string {
   const t = String(inhalt);
-  return `<text x="${z(x)}" y="${z(y)}"${s.anker ? ` text-anchor="${s.anker}"` : ""}${s.klasse ? ` class="${s.klasse}"` : ""} style="font-size:${schriftgroesse(g, t.length, s)};font-weight:${s.dicke ?? 500};fill:${s.farbe ?? TEXT}">${t}</text>`;
+  if (!t) return "";
+  return `<text x="${z(x)}" y="${z(y)}"${s.anker ? ` text-anchor="${s.anker}"` : ""}${s.klasse ? ` class="${s.klasse}"` : ""} style="font-size:${schriftgroesse(g, t.length, s)};font-weight:${s.dicke ?? 500};fill:${s.farbe ?? TEXT}">${sicher(t)}</text>`;
 }
 
 /** Zwei verschieden gesetzte Stücke in einer Zeile, etwa "Böen" und der Wert. */
 export function zeile(x: number, y: number, stuecke: [inhalt: string | number, g: number, s: Schrift][], anker?: "middle" | "end"): string {
-  const teile = stuecke.map(([inhalt, g, s], i) => `<tspan${i ? ' dx="4"' : ""} style="font-size:${schriftgroesse(g, String(inhalt).length, s)};font-weight:${s.dicke ?? 500};fill:${s.farbe ?? TEXT}">${inhalt}</tspan>`);
+  const teile = stuecke.map(([inhalt, g, s], i) => `<tspan${i ? ' dx="4"' : ""} style="font-size:${schriftgroesse(g, String(inhalt).length, s)};font-weight:${s.dicke ?? 500};fill:${s.farbe ?? TEXT}">${sicher(String(inhalt))}</tspan>`);
   return `<text x="${z(x)}" y="${z(y)}"${anker ? ` text-anchor="${anker}"` : ""}>${teile.join("")}</text>`;
 }
 
@@ -70,8 +74,48 @@ export function verlauf(id: string, oben: string, unten: string): string {
   return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${oben}"/><stop offset="1" stop-color="${unten}"/></linearGradient>`;
 }
 
+/** Senkrechter Verlauf, dessen Farbe am Wert hängt: y0 gehört zu v0, y1 zu v1. */
+export function wertverlauf(id: string, reihe: Farbreihe, v0: number, y0: number, v1: number, y1: number, modus: Modus): string {
+  const n = 12;
+  const stufen = Array.from({ length: n + 1 }, (_, i) => `<stop offset="${z(i / n, 3)}" stop-color="${wertfarbe(reihe, v0 + ((v1 - v0) * i) / n, modus)}"/>`);
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${z(y0)}" y2="${z(y1)}">${stufen.join("")}</linearGradient>`;
+}
+
+/** Weiche Linie durch Punkte, ohne über die Werte hinauszuschwingen. */
+export function kurve(punkte: [number, number][]): string {
+  let d = `M${z(punkte[0][0])},${z(punkte[0][1])}`;
+  for (let i = 1; i < punkte.length; i++) {
+    const mitte = z((punkte[i - 1][0] + punkte[i][0]) / 2);
+    d += ` C${mitte},${z(punkte[i - 1][1])} ${mitte},${z(punkte[i][1])} ${z(punkte[i][0])},${z(punkte[i][1])}`;
+  }
+  return d;
+}
+
+const KNAPP = 1.08; // so viel darf eine Zeile zu lang sein: etwas kleinere Schrift ist besser als ein Umbruch
+
+/** Teilt Text auf höchstens so viele Zeilen auf, wie Platz ist; was nicht mehr passt, wird zu "...". */
+export function umbruch(inhalt: string, platz: number, g: number, zeilen: number): string[] {
+  const hoechstens = Math.max(4, Math.floor((platz * KNAPP) / (g * ZEICHENBREITE)));
+  const aus: string[] = [];
+  let offen = inhalt.trim().split(/ +/).join(" ");
+  while (offen && aus.length < zeilen) {
+    if (offen.length <= hoechstens) return [...aus, offen];
+    const letzte = aus.length === zeilen - 1;
+    const grenze = letzte ? hoechstens - 3 : hoechstens;
+    const luecke = offen.lastIndexOf(" ", grenze);
+    const schnitt = luecke > 3 ? luecke : grenze;
+    aus.push(offen.slice(0, schnitt).trimEnd() + (letzte ? "..." : ""));
+    offen = offen.slice(schnitt).trimStart();
+  }
+  return aus;
+}
+
+/** Mehrere Zeilen untereinander, die letzte steht auf y. */
+export const absatz = (x: number, y: number, zeilen: string[], g: number, s: Schrift = {}): string =>
+  zeilen.map((t, i) => text(x, y - (zeilen.length - 1 - i) * (g + 2.5), t, g, s)).join("");
+
 /** Fertige Zeichnung mit Beschnitt; name liest die Sprachausgabe vor. */
 export function zeichnung(breite: number, hoehe: number, inhalt: string, name: string): string {
   const id = kennung();
-  return `<svg class="zeichnung" viewBox="0 0 ${breite} ${hoehe}" role="img" aria-label="${name}"><defs><clipPath id="${id}"><rect width="${breite}" height="${hoehe}" rx="8"/></clipPath></defs><g clip-path="url(#${id})">${inhalt}</g></svg>`;
+  return `<svg class="zeichnung" viewBox="0 0 ${breite} ${hoehe}" role="img" aria-label="${sicher(name)}"><defs><clipPath id="${id}"><rect width="${breite}" height="${hoehe}" rx="8"/></clipPath></defs><g clip-path="url(#${id})">${inhalt}</g></svg>`;
 }

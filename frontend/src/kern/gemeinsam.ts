@@ -55,9 +55,12 @@ export interface TelefonLayout {
   seiten: Record<string, TelefonKachel[]>;
 }
 
+/** Art eines Wetterzustands, dazu gehört je eine Zeichnung (zeichnung/symbol.ts). */
+export type Wetterart = "klar" | "heiter" | "wolkig" | "bedeckt" | "nebel" | "niesel" | "regen" | "schauer" | "schnee" | "gewitter" | "hagel";
+
 export interface Wettercodes {
-  gruppen: { codes: number[]; tag: string; nacht: string; text: string }[];
-  sonst: { tag: string; nacht: string; text: string };
+  gruppen: { codes: number[]; art: Wetterart; tag: string; nacht: string; text: string; niederschlag?: boolean }[];
+  sonst: { art: Wetterart; tag: string; nacht: string; text: string };
 }
 
 /** Aktive Warnungen (gemeinsam/meldungen.json): was die Oberfläche davon braucht. */

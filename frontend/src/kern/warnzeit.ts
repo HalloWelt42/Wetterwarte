@@ -1,6 +1,6 @@
 // Zeitraum einer Warnung in Ortszeit, kurz und ohne Datum, wo es nicht nötig ist:
 // "bis 19 Uhr" (gilt schon), "heute 15 bis 19 Uhr", "heute 22 bis morgen 6 Uhr".
-import { tageBis, teile } from "../../kern/zeit";
+import { tageBis, teile } from "./zeit";
 
 /** Uhrzeit ohne Minuten, wenn sie voll ist ("15", "15:30"). */
 function uhr(zeit: string, zone: string): string {

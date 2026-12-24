@@ -1,6 +1,6 @@
 // Stundenliste der Blätter (Stunden, Regen): Stunden nach Kalendertagen des Orts gruppiert, mit
 // Sonnenauf- und -untergang als eigenen Einträgen zwischen den Stunden.
-import type { Kompakt, Stunde } from "../typen";
+import type { Kompakt, Stunde } from "../../kern/kompakt";
 import { kalendertag, tagLang, tagNah, gross } from "./datum";
 
 export type Eintrag = { art: "stunde"; stunde: Stunde; jetzt: boolean } | { art: "sonne"; zeit: string; aufgang: boolean };

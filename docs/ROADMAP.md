@@ -131,6 +131,10 @@ bzw. `frontend/src/`.
   vor, seit 0.46.4): Regenradar auf der Karte und Temperaturfeld fehlten im Betrieb. Weiterleitungen jetzt mit `^~`.
   Archiv fragt erst mit gewähltem Ort ab. Neu: `./wetter rauchtest` sammelt Konsolenfehler und gescheiterte Anfragen
   aller Ansichten im echten Aufbau.
+- 0.56.0: Neue Startansicht (Stufe 1 des Umbaus): Aktuell, Stunden, Tage, Regen und Warnungen sind Zeichnungen aus
+  Werten, dieselben für Telefon und Desktop (`src/zeichnung/`, Werte aus `kern/szene.ts`). Die Desktop-Kacheln lesen
+  dafür die Antwort `/wetter/kompakt`, je Kachel zählt der Zustand ihres Teils (`kompakt/warnungen`). Lagesatz über
+  den Kacheln, kleinere Ecken und Fugen.
 
 ## Reihenfolge (offen)
 

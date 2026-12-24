@@ -11,7 +11,7 @@
   import { ladeOrteTelefon } from "../orte.svelte";
   import { ladeWennAlt, standVon } from "../wetter.svelte";
   import { grad } from "../format";
-  import { heute } from "../rechnen";
+  import { heute } from "../../kern/rechnen";
   import { tempKlasse } from "../mikro/geometrie";
   import Symbol from "../Symbol.svelte";
 

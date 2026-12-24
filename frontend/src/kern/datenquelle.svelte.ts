@@ -12,6 +12,7 @@ import { holeMitMeta } from "./api";
 // Auffrisch-Takte (ms) je Bereich - abgestimmt auf die Cache-Stufen im Backend.
 const TAKTE: Record<string, number> = {
   basis: 300_000, // 5 min - Temperatur/Vorhersage/Nowcast (wie die Frische im Backend)
+  kompakt: 120_000, // 2 min - enthält die Warnungen
   warnungen: 120_000, // 2 min - zeitkritisch
   blitze: 90_000, // 1,5 min - zeitkritisch
   luft: 900_000, // 15 min - traege

@@ -104,7 +104,7 @@ export interface Pollenart {
 
 /** Ein kommendes oder laufendes Wetterereignis (backend schemas/lage.py, docs/WARNUNGEN.md). */
 export interface Ereignis {
-  art: import("../kern/gemeinsam").Meldeart;
+  art: import("./gemeinsam").Meldeart;
   schluessel: string;
   klasse: string;
   rang: number;

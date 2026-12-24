@@ -89,11 +89,11 @@ const SCHADSTOFFE = [
 
 export const registry: Record<string, KachelDef> = {
   aktuell: {
-    typ: "aktuell", komponente: Aktuell, hilfe: "kacheln", bereiche: ["basis"], titel: "Aktuell", icon: "fa-temperature-half", w: 4, h: 3, familie: "Wetter", unter: "ORT",
+    typ: "aktuell", komponente: Aktuell, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "Aktuell", icon: "fa-temperature-half", w: 4, h: 3, familie: "Wetter", unter: "ORT",
     einstellungen: [{ art: "mehrfach", schluessel: "kennzahlen", label: "Angezeigte Kennzahlen", optionen: KENNZAHLEN }],
   },
   stunden: {
-    typ: "stunden", komponente: Stunden, hilfe: "kacheln", bereiche: ["basis"], titel: "Stundenvorhersage", icon: "fa-clock", w: 8, h: 3, familie: "Wetter", unter: "bis 18 Stunden",
+    typ: "stunden", komponente: Stunden, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "Stundenvorhersage", icon: "fa-clock", w: 8, h: 3, familie: "Wetter", unter: "bis 18 Stunden",
     einstellungen: [
       {
         art: "auswahl", schluessel: "anzahl", label: "Zeitraum",
@@ -102,14 +102,14 @@ export const registry: Record<string, KachelDef> = {
     ],
   },
   tage: {
-    typ: "tage", komponente: Tage, hilfe: "kacheln", bereiche: ["basis"], titel: "7-Tage-Vorhersage", icon: "fa-calendar-days", w: 4, h: 4, familie: "Wetter",
+    typ: "tage", komponente: Tage, hilfe: "kacheln", bereiche: ["kompakt/basis"], titel: "7-Tage-Vorhersage", icon: "fa-calendar-days", w: 4, h: 4, familie: "Wetter",
     einstellungen: [
       { art: "auswahl", schluessel: "anzahl", label: "Zeitraum", optionen: [{ wert: 5, label: "5 Tage" }, { wert: 7, label: "7 Tage" }] },
     ],
   },
-  warnungen: { typ: "warnungen", komponente: Warnungen, hilfe: "kacheln", bereiche: ["warnungen"], fehltHinweis: "Warnlage unbekannt: die Warnquelle antwortet gerade nicht.", titel: "Wetterwarnungen", icon: "fa-triangle-exclamation", w: 4, h: 2, familie: "Umwelt", unter: "amtlich" },
+  warnungen: { typ: "warnungen", komponente: Warnungen, hilfe: "kacheln", bereiche: ["kompakt/warnungen"], fehltHinweis: "Warnlage unbekannt: die Warnquelle antwortet gerade nicht.", titel: "Wetterwarnungen", icon: "fa-triangle-exclamation", w: 4, h: 2, familie: "Umwelt", unter: "amtlich" },
   karte: { typ: "karte", komponente: Karte, hilfe: "karte", bereiche: [], titel: "Karte", icon: "fa-map-location-dot", w: 4, h: 4, familie: "Karte", unter: "Live-Blitze" },
-  nowcast: { typ: "nowcast", komponente: Nowcast, hilfe: "diagramme", bereiche: ["basis"], titel: "Regen-Nowcast", icon: "fa-cloud-showers-heavy", w: 4, h: 2, familie: "Karte", unter: "ORT" },
+  nowcast: { typ: "nowcast", komponente: Nowcast, hilfe: "diagramme", bereiche: ["kompakt/basis"], titel: "Regen", icon: "fa-cloud-showers-heavy", w: 4, h: 2, familie: "Karte", unter: "ORT" },
   blitze: { typ: "blitze", komponente: Blitze, hilfe: "kacheln", bereiche: ["blitze"], titel: "Blitze", icon: "fa-bolt", w: 4, h: 2, familie: "Karte", unter: "Umkreis 130 km" },
   wind: {
     typ: "wind", komponente: Wind, hilfe: "kacheln", bereiche: ["basis"], titel: "Wind", icon: "fa-wind", w: 4, h: 2, familie: "Detail",

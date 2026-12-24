@@ -1,20 +1,15 @@
 <script lang="ts">
-  import { meteocon } from "../../../kern/icons";
+  // Amtliche Warnungen untereinander, die höchste zuerst.
   import type { OrtDaten } from "../../ortdaten.svelte";
+  import Zeichenflaeche from "../../Zeichenflaeche.svelte";
+  import { warnwerte } from "../../../kern/szene";
+  import { uhr } from "../../../kern/uhr.svelte";
+  import { zeichneWarnungen } from "../../../zeichnung/warnung";
 
   // Daten kommen von der Kachelhülle (KachelKoerper), erst wenn sie geladen sind.
-  let { conf = {}, ort, daten }: { conf?: Record<string, any>; ort: string; daten: OrtDaten } = $props();
+  let { daten }: { daten: OrtDaten } = $props();
 
-  const warnungenListe = $derived(daten.warnungen ?? []);
+  const lage = $derived(warnwerte(daten.kompakt!, new Date(uhr.bildzeit)));
 </script>
 
-{#if warnungenListe.length}
-  {#each warnungenListe as w}
-    <div class="warnbanner warnstufe-{w.stufe}">
-      {#if w.icon}<img class="mc mittel" src={meteocon(w.icon)} alt="" />{:else}<i class="fa-solid fa-triangle-exclamation fa-lg"></i>{/if}
-      <div class="wb-txt"><div class="wb-titel">{w.titel}</div><div class="wb-zeit">{w.zeit}</div></div>
-    </div>
-  {/each}
-{:else}
-  <div class="kw-leer"><i class="fa-solid fa-shield-halved"></i><div>Keine Warnungen aktiv</div></div>
-{/if}
+<Zeichenflaeche ab={[320, 180]} zeichne={(b, h, modus) => zeichneWarnungen(lage.liste, lage.hinweis, b, h, modus)} />

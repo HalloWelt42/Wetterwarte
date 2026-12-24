@@ -4,7 +4,7 @@
   import type { KachelProps } from "../kachelprops";
   import { stunde, uhrzeit } from "../../kern/zeit";
   import { grad, zahl } from "../format";
-  import { kommende, regenAbText } from "../rechnen";
+  import { kommende, regenAbText } from "../../kern/rechnen";
   import Linie from "../mikro/Linie.svelte";
   import Saeulen from "../mikro/Saeulen.svelte";
   import Achse from "./bausteine/Achse.svelte";

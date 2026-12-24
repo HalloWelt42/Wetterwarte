@@ -7,7 +7,7 @@
   import { teile, uhrzeit, wochentagKurz } from "../../kern/zeit";
   import { grad, zahl } from "../format";
   import { tempKlasse } from "../mikro/geometrie";
-  import { beginnZeit, regenHeute } from "../rechnen";
+  import { beginnZeit, regenHeute } from "../../kern/rechnen";
   import KKopf from "../KKopf.svelte";
   import { naechstesSonnenereignis } from "./tageslauf";
 

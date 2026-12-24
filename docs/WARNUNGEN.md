@@ -55,7 +55,7 @@ Regeln, die für alle gelten:
   Stunden, auch wenn das Modell anderes sagt. Ohne Radar (Ausland, Ausfall) zählt nur das Modell.
 - **Eine Zeit für alle.** Kachel, Hinweis oben und Stunden nennen denselben Regenbeginn: Der Server rechnet Beginn
   und Ende für die Kurzfrist aus demselben Verlauf wie die Meldung (`lage.regen_zeiten`), das Telefon fragt überall
-  `regenAb` (`telefon/rechnen.ts`). Reihenfolge: was gerade fällt, die nächste Episode (6 Stunden), danach die
+  `regenAb` (`kern/rechnen.ts`). Reihenfolge: was gerade fällt, die nächste Episode (6 Stunden), danach die
   Stundenvorhersage ab 50 % oder 0,2 mm.
 - **Läuft schon.** Regnet es gerade, ist die Episode "laufend" und wird nicht angekündigt; danach beginnt die
   nächste Episode neu.

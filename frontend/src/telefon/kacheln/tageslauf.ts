@@ -2,7 +2,7 @@
 // Sonnenereignis. Kalendertage in der Zeitzone des Orts (kern/zeit.ts); Zeitpunkte werden über die
 // absolute Zeit verglichen.
 import { kalendertag } from "../../kern/zeit";
-import type { Kompakt, Stunde } from "../typen";
+import type { Kompakt, Stunde } from "../../kern/kompakt";
 
 /** Stunden der Liste, die auf den ersten Vorhersagetag (heute) fallen, mit ihrer Lage in der Liste. */
 export function stundenHeute(d: Kompakt, zone: string): { s: Stunde; i: number }[] {

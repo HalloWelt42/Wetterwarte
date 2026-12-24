@@ -1,18 +1,14 @@
 // Zusatzzeiten im Sonnenblatt (Höchststand, goldene Stunde, Ende der Dämmerung), gerechnet aus der
 // Sonnendeklination des Tages und verankert an Auf- und Untergang aus den Daten. Dadurch auf wenige
 // Minuten genau; wo die Sonne die nötige Höhe nicht erreicht (hoher Norden), gibt es keinen Wert.
+import { deklination as deklinationAm } from "../../kern/sonne";
 
 const RAD = Math.PI / 180;
 
-/** Deklination der Sonne in Grad für einen Kalendertag ("2026-10-19"), Näherung nach NOAA. */
+/** Deklination der Sonne in Grad für einen Kalendertag ("2026-10-19"). */
 function deklination(datum: string): number {
   const [j, m, t] = datum.split("-").map(Number);
-  const tagImJahr = (Date.UTC(j, m - 1, t) - Date.UTC(j, 0, 1)) / 86_400_000;
-  const g = ((2 * Math.PI) / 365) * tagImJahr;
-  const d =
-    0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) -
-    0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-  return d / RAD;
+  return deklinationAm((Date.UTC(j, m - 1, t) - Date.UTC(j, 0, 1)) / 86_400_000);
 }
 
 /** Stundenwinkel in Grad, bei dem die Sonne die Höhe h erreicht; null, wenn sie das nicht tut. */

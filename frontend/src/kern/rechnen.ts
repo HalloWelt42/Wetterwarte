@@ -1,6 +1,6 @@
 // Kleine Auswertungen der Telefon-Antwort, die mehrere Kacheln und Blätter brauchen.
-import { kalendertag, stunde as stundeIn, teile, uhrzeit } from "../kern/zeit";
-import type { Ereignis, Kompakt, Regen, Stunde } from "./typen";
+import { kalendertag, stunde as stundeIn, teile, uhrzeit } from "./zeit";
+import type { Ereignis, Kompakt, Regen, Stunde } from "./kompakt";
 
 /** Stunden ab jetzt (die laufende zuerst). */
 export function kommende(d: Kompakt, anzahl: number): Stunde[] {

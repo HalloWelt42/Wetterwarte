@@ -1,7 +1,7 @@
 <script lang="ts">
   // Stunden als Zeilen, nach Tagen gruppiert: Uhrzeit, Symbol, Temperatur, Regen in % und mm,
   // Wind mit Richtungspfeil (zeigt, wohin der Wind weht). Sonnenauf- und -untergang als eigene Zeilen.
-  import type { Kompakt } from "../../typen";
+  import type { Kompakt } from "../../../kern/kompakt";
   import { uhr } from "../../../kern/uhr.svelte";
   import { uhrzeit } from "../../../kern/zeit";
   import { grad, zahl } from "../../format";
