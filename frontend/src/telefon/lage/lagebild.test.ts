@@ -25,6 +25,9 @@ describe("lagebild am Abend", () => {
     expect(l.ausblick[0].tag).toBe(false);
     // Frost die ganze Nacht ist kein Dauerfrost; das Wort gilt nur für Tage
     expect(l.ausblick[0].text).not.toBe("Dauerfrost");
+    // Hoch morgen -0,3 °C wird als 0° angezeigt, also kein Dauerfrost
+    expect(text(l.ausblick[1].titel)).toBe("Nebel, -2° bis 0°");
+    expect(l.ausblick[1].text).not.toBe("Dauerfrost");
     expect(l.ausblick[3].text).toBe("55 bis 69 % Regenrisiko");
   });
   it("zeigt nur Auffälliges", () => {
@@ -39,7 +42,7 @@ describe("lagebild am Tag", () => {
   const tag = { ...daten, jetzt_index: idx, tage: daten.tage.slice(1) };
   const l = lagebild(tag, MITTAG)!;
   it("beginnt mit dem Tag und nennt danach die Nacht", () => {
-    expect(text(l.satz)).toMatch(/^(Nebliger|Grauer|Freundlicher) Frosttag, bis -?0°\./);
+    expect(text(l.satz)).toMatch(/^(Nebliger|Grauer|Freundlicher) Tag, bis 0°\./);
     expect(l.ausblick[0].wann).toBe("heute");
     expect(l.ausblick[1].wann).toBe("heute Nacht");
     expect(text(l.unter)).toMatch(/^Heute Nacht (wird|bleibt) es .+, Frost bis -\d°\.$/);

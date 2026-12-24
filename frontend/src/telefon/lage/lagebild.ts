@@ -76,6 +76,8 @@ function haeufigster(werte: number[]): number {
 }
 
 const max = (werte: number[]) => Math.max(...werte);
+/** Frost nach dem angezeigten (gerundeten) Wert, damit nie "Dauerfrost" neben "0°" steht. */
+const frost = (t: number) => Math.round(t) < regeln.frost_unter;
 const min = (werte: number[]) => Math.min(...werte);
 
 function wortNach<T extends { unter: number; wort: string }>(liste: T[], wert: number): string {
@@ -131,8 +133,8 @@ function satzAnfang(ab: Abschnitt): Teil[] {
   const nacht = ab.art === "nacht";
   const t = nacht ? tief(ab) : hoch(ab);
   const nomen = nacht
-    ? t < regeln.frost_unter ? "Frostnacht" : "Nacht"
-    : t < regeln.frost_unter ? "Frosttag" : t >= regeln.hitze_ab ? "Hitzetag" : "Tag";
+    ? frost(t) ? "Frostnacht" : "Nacht"
+    : frost(t) ? "Frosttag" : t >= regeln.hitze_ab ? "Hitzetag" : "Tag";
   const stuermisch = boeen(ab) >= regeln.stuermisch_ab_boeen && ab.zustand.schluessel !== "gewittrig";
   const adjektiv = stuermisch ? "stürmisch" : nacht ? (ab.zustand.adjektiv_nacht ?? ab.zustand.adjektiv) : ab.zustand.adjektiv;
   return [{ text: `${gross(adjektiv)}${nacht ? "e" : "er"} ${nomen}, ` }, { text: `bis ${grad(t)}`, temp: t }, { text: "." }];
@@ -173,7 +175,7 @@ function unterzeile(erster: Abschnitt, zweiter: Abschnitt): Teil[] {
   const t = tief(zweiter);
   return [
     { text: `${gross(zweiter.wann)} ${verb} es ${zweiter.zustand.nacht}, ` },
-    { text: `${t < regeln.frost_unter ? "Frost bis" : "tiefstens"} ${grad(t)}`, temp: t },
+    { text: `${frost(t) ? "Frost bis" : "tiefstens"} ${grad(t)}`, temp: t },
     { text: "." },
   ];
 }
@@ -202,11 +204,11 @@ function ausblickAbschnitt(ab: Abschnitt): Ausblick {
   const nacht = ab.art === "nacht";
   const t = nacht ? tief(ab) : hoch(ab);
   const titel: Teil[] = nacht
-    ? [{ text: `${zustandText(ab.code)}, ${t < regeln.frost_unter ? "Frost " : ""}` }, { text: `bis ${grad(t)}`, temp: t }]
+    ? [{ text: `${zustandText(ab.code)}, ${frost(t) ? "Frost " : ""}` }, { text: `bis ${grad(t)}`, temp: t }]
     : [{ text: `${zustandText(ab.code)}, ` }, ...spanne(tief(ab), hoch(ab))];
   const regen = ab.tag && !nacht ? [ab.tag.regen_wahrsch ?? 0] : ab.stunden.map((s) => s.regen_wahrsch ?? 0);
   const wind = max([...ab.stunden.map((s) => s.wind), nacht ? 0 : (ab.tag?.wind_max ?? 0)]);
-  return { wann: ab.wann, code: ab.code, tag: !nacht, titel, text: ausblickText(boeen(ab), regen, !nacht && hoch(ab) < regeln.frost_unter, wind, ab.zustand) };
+  return { wann: ab.wann, code: ab.code, tag: !nacht, titel, text: ausblickText(boeen(ab), regen, !nacht && frost(hoch(ab)), wind, ab.zustand) };
 }
 
 /** Folgetage, gleiche Zustände zusammengefasst ("So bis Mo", "ab Dienstag" bis zum Ende der Vorhersage). */
@@ -215,7 +217,7 @@ function ausblickTage(tage: Tag[], heute: string, anzahl: number): Ausblick[] {
   for (const t of tage) {
     const letzte = gruppen[gruppen.length - 1];
     const gleich = letzte && zustandVonCode(letzte[0].code) === zustandVonCode(t.code)
-      && (letzte[0].hoch < regeln.frost_unter) === (t.hoch < regeln.frost_unter);
+      && frost(letzte[0].hoch) === frost(t.hoch);
     if (gleich) letzte.push(t);
     else gruppen.push([t]);
   }
@@ -238,7 +240,7 @@ function ausblickTage(tage: Tag[], heute: string, anzahl: number): Ausblick[] {
       code,
       tag: true,
       titel: [{ text: `${zustandText(code)}, ` }, ...spanne(min(g.map((t) => t.tief)), hochwert)],
-      text: ausblickText(max(g.map((t) => t.boeen_max)), g.map((t) => t.regen_wahrsch ?? 0), hochwert < regeln.frost_unter, max(g.map((t) => t.wind_max)), zustandVonCode(code)),
+      text: ausblickText(max(g.map((t) => t.boeen_max)), g.map((t) => t.regen_wahrsch ?? 0), frost(hochwert), max(g.map((t) => t.wind_max)), zustandVonCode(code)),
     };
   });
 }
